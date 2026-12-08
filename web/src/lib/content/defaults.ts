@@ -153,8 +153,28 @@ export const DEFAULT_LANDING: Landing = {
         a: "Yes. Every model lists its license (Apache-2.0, MIT and so on) on its card. Most allow commercial use; check the license field before you ship.",
       },
       {
+        q: "Can I try a model before downloading it?",
+        a: "Browse the Playground for a demo that lists your model. Select Open to launch the hosted app in a new tab and try it with your own input.",
+      },
+      {
+        q: "How do I download the weights and run a checkpoint locally?",
+        a: "Follow the Hugging Face link on the model card to find the weight files. To load the checkpoint in Python, copy the example under “Use it” and install the libraries it imports.",
+      },
+      {
+        q: "Where can I find the training data for a model?",
+        a: "Look under Corpus on the model card. When the author lists training datasets, each name links to its catalog entry or its dataset page on Hugging Face.",
+      },
+      {
+        q: "How do I find the base model behind a fine-tune?",
+        a: "Open the fine-tune’s card and look for “Base model” to see which checkpoint it started from. If that checkpoint is in the catalog, you can open its card from the Lineage section.",
+      },
+      {
         q: "How are the benchmarks measured?",
         a: "Scores come from standard harnesses (lm-eval-harness for language models, held-out test splits for vision and speech). Each model card notes the setup, so you can rerun it yourself.",
+      },
+      {
+        q: "Why does the leaderboard show different models when I switch benchmarks?",
+        a: "Each benchmark lists only the checkpoints with a reported score for that evaluation. Choose a benchmark both models have run to compare their results.",
       },
       {
         q: "Can I fine-tune one of these models further?",

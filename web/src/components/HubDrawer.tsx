@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import CopyCommand from "@/components/CopyCommand";
 import { KindBadge } from "@/components/ModelCard";
 import ModelDrawer from "@/components/ModelDrawer";
@@ -12,13 +12,17 @@ import {
   FactList,
   LanguageDot,
   LinkButtons,
+  PageColumns,
   RelatedChip,
   StatTiles,
 } from "@/components/ui";
 import { formatCompact, formatDate, formatTask } from "@/lib/format";
+import { selectionHref } from "@/lib/itemRoutes";
 import type { Dataset, Demo, Hub, Library, MLModel, Selection } from "@/lib/types";
 
-type Props = { hub: Hub; onSelect: (s: Selection) => void };
+/** "drawer" stacks everything in one column; "page" (the item's own page) adds a sidebar. */
+export type BodyVariant = "drawer" | "page";
+type Props = { hub: Hub; onSelect: (s: Selection) => void; variant?: BodyVariant };
 
 function findModels(hub: Hub, ids: string[] = []) {
   const wanted = new Set(ids.map((i) => i.toLowerCase()));
@@ -29,23 +33,72 @@ function ModelChips({ models, onSelect }: { models: MLModel[]; onSelect: Props["
   return (
     <div className="flex flex-wrap gap-1.5">
       {models.map((m) => (
-        <RelatedChip key={m.id} type="model" label={m.name} onClick={() => onSelect({ type: "model", item: m })} />
+        <RelatedChip key={m.id} type="model" id={m.id} label={m.name} onClick={() => onSelect({ type: "model", item: m })} />
       ))}
     </div>
   );
 }
 
-function LibraryBody({ lib, hub, onSelect }: { lib: Library } & Props) {
-  const models = findModels(hub, lib.usedBy);
+/** Lays a body out for its variant: main then side in the drawer, two columns on the page. */
+function Layout({ variant = "drawer", main, side }: { variant?: BodyVariant; main: ReactNode; side: ReactNode }) {
+  if (variant === "page") return <PageColumns main={main} side={side} />;
   return (
     <>
-      <p className="text-sm leading-relaxed text-soft">{lib.description}</p>
-      <CopyCommand command={lib.install} />
+      {main}
+      {side}
+    </>
+  );
+}
+
+function Description({ text, variant }: { text: string; variant?: BodyVariant }) {
+  return <p className={`leading-relaxed text-soft ${variant === "page" ? "text-base" : "text-sm"}`}>{text}</p>;
+}
+
+export function LibraryBody({ lib, hub, onSelect, variant }: { lib: Library } & Props) {
+  const models = findModels(hub, lib.usedBy);
+  return (
+    <Layout
+      variant={variant}
+      main={
+        <>
+          <Description text={lib.description} variant={variant} />
+          <CopyCommand command={lib.install} />
+          {variant !== "page" && <LibraryStats lib={lib} models={models.length} />}
+          {!!lib.features?.length && (
+            <DrawerSection title="Features">
+              <ChipList items={lib.features} />
+            </DrawerSection>
+          )}
+          {lib.usage && (
+            <DrawerSection title="Quickstart">
+              <CodeBlock code={lib.usage} />
+            </DrawerSection>
+          )}
+        </>
+      }
+      side={
+        <>
+          {variant === "page" && <LibraryStats lib={lib} models={models.length} />}
+          {models.length > 0 && (
+            <DrawerSection title="Checkpoints built with it">
+              <ModelChips models={models} onSelect={onSelect} />
+            </DrawerSection>
+          )}
+          <LinkButtons links={lib.links} />
+        </>
+      }
+    />
+  );
+}
+
+function LibraryStats({ lib, models }: { lib: Library; models: number }) {
+  return (
+    <>
       <StatTiles
         stats={[
           ["Stars", formatCompact(lib.stars)],
           ["Version", lib.version ? `v${lib.version}` : "—"],
-          ["Used by", `${models.length}`],
+          ["Used by", `${models}`],
         ]}
       />
       <div className="flex items-center gap-4">
@@ -53,38 +106,15 @@ function LibraryBody({ lib, hub, onSelect }: { lib: Library } & Props) {
         <span className="text-xs text-muted">{lib.license}</span>
         <span className="ml-auto text-xs text-muted">Updated {formatDate(lib.updatedAt)}</span>
       </div>
-      {!!lib.features?.length && (
-        <DrawerSection title="Features">
-          <ChipList items={lib.features} />
-        </DrawerSection>
-      )}
-      {lib.usage && (
-        <DrawerSection title="Quickstart">
-          <CodeBlock code={lib.usage} />
-        </DrawerSection>
-      )}
-      {models.length > 0 && (
-        <DrawerSection title="Checkpoints built with it">
-          <ModelChips models={models} onSelect={onSelect} />
-        </DrawerSection>
-      )}
-      <LinkButtons links={lib.links} />
     </>
   );
 }
 
-function DatasetBody({ ds, hub, onSelect }: { ds: Dataset } & Props) {
+export function DatasetBody({ ds, hub, onSelect, variant }: { ds: Dataset } & Props) {
   const id = ds.id.toLowerCase();
   const models = hub.models.filter((m) => m.datasets?.some((d) => d.toLowerCase() === id));
-  return (
+  const stats = (
     <>
-      <p className="text-sm leading-relaxed text-soft">{ds.description}</p>
-      <CodeBlock
-        code={`from datasets import load_dataset
-
-ds = load_dataset("${ds.id}")
-print(ds)`}
-      />
       <StatTiles
         stats={[
           ["Downloads", formatCompact(ds.downloads)],
@@ -100,82 +130,145 @@ print(ds)`}
           ["Updated", formatDate(ds.updatedAt)],
         ]}
       />
-      {!!ds.labels?.length && (
-        <DrawerSection title="Labels">
-          <ChipList items={ds.labels} />
-        </DrawerSection>
-      )}
-      {ds.notes && (
-        <DrawerSection title="Data card notes">
-          <p className="rounded-xl border border-gold-500/25 bg-gold-500/5 p-3 text-xs leading-relaxed text-soft">
-            {ds.notes}
-          </p>
-        </DrawerSection>
-      )}
-      {models.length > 0 && (
-        <DrawerSection title="Checkpoints trained on it">
-          <ModelChips models={models} onSelect={onSelect} />
-        </DrawerSection>
-      )}
-      <LinkButtons links={ds.links} />
     </>
+  );
+  return (
+    <Layout
+      variant={variant}
+      main={
+        <>
+          <Description text={ds.description} variant={variant} />
+          <CodeBlock
+            code={`from datasets import load_dataset
+
+ds = load_dataset("${ds.id}")
+print(ds)`}
+          />
+          {variant !== "page" && stats}
+          {!!ds.labels?.length && (
+            <DrawerSection title="Labels">
+              <ChipList items={ds.labels} />
+            </DrawerSection>
+          )}
+          {ds.notes && (
+            <DrawerSection title="Data card notes">
+              <p className="rounded-xl border border-gold-500/25 bg-gold-500/5 p-3 text-xs leading-relaxed text-soft">
+                {ds.notes}
+              </p>
+            </DrawerSection>
+          )}
+        </>
+      }
+      side={
+        <>
+          {variant === "page" && stats}
+          {models.length > 0 && (
+            <DrawerSection title="Checkpoints trained on it">
+              <ModelChips models={models} onSelect={onSelect} />
+            </DrawerSection>
+          )}
+          <LinkButtons links={ds.links} />
+        </>
+      }
+    />
   );
 }
 
-function DemoBody({ demo, hub, onSelect }: { demo: Demo } & Props) {
+export function DemoBody({ demo, hub, onSelect, variant }: { demo: Demo } & Props) {
   const [live, setLive] = useState(false);
   const models = findModels(hub, demo.models);
+  const page = variant === "page";
   return (
-    <>
-      <p className="text-sm leading-relaxed text-soft">{demo.description}</p>
-      {demo.embedUrl ? (
-        live ? (
-          <iframe
-            src={demo.embedUrl}
-            title={demo.name}
-            allow="camera; microphone; clipboard-write; fullscreen"
-            className="h-[560px] w-full rounded-xl border border-line bg-black"
+    <Layout
+      variant={variant}
+      main={
+        <>
+          <Description text={demo.description} variant={variant} />
+          {demo.embedUrl ? (
+            live ? (
+              <iframe
+                src={demo.embedUrl}
+                title={demo.name}
+                allow="camera; microphone; clipboard-write; fullscreen"
+                className={`w-full rounded-xl border border-line bg-black ${page ? "h-[720px]" : "h-[560px]"}`}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLive(true)}
+                className={`dot-bg group relative grid w-full place-items-center overflow-hidden rounded-xl border border-line bg-surface-2 transition hover:border-brand/40 ${page ? "h-80" : "h-56"}`}
+              >
+                <span className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_25%,transparent),transparent_70%)]" />
+                <span className="relative flex flex-col items-center gap-3">
+                  <span className="text-5xl transition group-hover:scale-110">{demo.emoji ?? "▶"}</span>
+                  <span className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-fg">Run it here</span>
+                  <span className="text-[11px] text-muted">Loads the live app {page ? "on this page" : "in this panel"}</span>
+                </span>
+              </button>
+            )
+          ) : (
+            <a
+              href={demo.url}
+              target="_blank"
+              rel="noreferrer"
+              className="dot-bg flex h-40 w-full flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-2 transition hover:border-brand/40"
+            >
+              <span className="text-5xl">{demo.emoji ?? "▶"}</span>
+              <span className="text-sm font-semibold text-brand-hover">Open playground ↗</span>
+            </a>
+          )}
+        </>
+      }
+      side={
+        <>
+          <FactList
+            facts={[
+              ["Runs on", demo.sdk === "web" ? "Web app" : `${formatTask(demo.sdk)}${demo.url.includes("huggingface.co") ? " · Hugging Face" : ""}`],
+              ["Likes", formatCompact(demo.likes)],
+              ["Updated", formatDate(demo.updatedAt)],
+            ]}
           />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setLive(true)}
-            className="dot-bg group relative grid h-56 w-full place-items-center overflow-hidden rounded-xl border border-line bg-surface-2 transition hover:border-brand/40"
-          >
-            <span className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_25%,transparent),transparent_70%)]" />
-            <span className="relative flex flex-col items-center gap-3">
-              <span className="text-5xl transition group-hover:scale-110">{demo.emoji ?? "▶"}</span>
-              <span className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-fg">Run it here</span>
-              <span className="text-[11px] text-muted">Loads the live app in this panel</span>
-            </span>
-          </button>
-        )
-      ) : (
-        <a
-          href={demo.url}
-          target="_blank"
-          rel="noreferrer"
-          className="dot-bg flex h-40 w-full flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-2 transition hover:border-brand/40"
-        >
-          <span className="text-5xl">{demo.emoji ?? "▶"}</span>
-          <span className="text-sm font-semibold text-brand-hover">Open playground ↗</span>
-        </a>
-      )}
-      <FactList
-        facts={[
-          ["Runs on", demo.sdk === "web" ? "Web app" : `${formatTask(demo.sdk)}${demo.url.includes("huggingface.co") ? " · Hugging Face" : ""}`],
-          ["Likes", formatCompact(demo.likes)],
-          ["Updated", formatDate(demo.updatedAt)],
-        ]}
-      />
-      {models.length > 0 && (
-        <DrawerSection title="Checkpoints it runs">
-          <ModelChips models={models} onSelect={onSelect} />
-        </DrawerSection>
-      )}
-      <LinkButtons links={{ demo: demo.url }} />
-    </>
+          {models.length > 0 && (
+            <DrawerSection title="Checkpoints it runs">
+              <ModelChips models={models} onSelect={onSelect} />
+            </DrawerSection>
+          )}
+          <LinkButtons links={{ demo: demo.url }} />
+        </>
+      }
+    />
   );
+}
+
+/** Title, subtitle and badge shown above an item, in the drawer and on its page. */
+export function itemHeader(selection: Selection): { title: string; subtitle?: string; badge?: ReactNode } {
+  const { type, item } = selection;
+  if (type === "model") return { title: item.name, subtitle: item.id, badge: <KindBadge kind={item.kind} /> };
+  if (type === "library")
+    return {
+      title: item.name,
+      subtitle: item.install,
+      badge: item.version && (
+        <span className="rounded-md border border-line bg-fg/5 px-2 py-0.5 font-mono text-[11px] text-soft">v{item.version}</span>
+      ),
+    };
+  if (type === "dataset") return { title: item.name, subtitle: item.id };
+  return { title: `${item.emoji ? `${item.emoji} ` : ""}${item.name}`, subtitle: item.id };
+}
+
+/** The body for any kind of item. */
+export function ItemBody({ selection, ...props }: Props & { selection: Selection }) {
+  const key = `${selection.type}:${selection.item.id}`;
+  switch (selection.type) {
+    case "model":
+      return <ModelDrawer key={key} model={selection.item} {...props} />;
+    case "library":
+      return <LibraryBody key={key} lib={selection.item} {...props} />;
+    case "dataset":
+      return <DatasetBody key={key} ds={selection.item} {...props} />;
+    case "demo":
+      return <DemoBody key={key} demo={selection.item} {...props} />;
+  }
 }
 
 /** One drawer for every kind of item; related items open in place. */
@@ -187,23 +280,18 @@ export default function HubDrawer({
 }: Props & { selection: Selection | null; onClose: () => void }) {
   if (!selection) return null;
   const { type, item } = selection;
-  const key = `${type}:${item.id}`;
-
-  const header =
-    type === "model"
-      ? { title: item.name, subtitle: item.id, badge: <KindBadge kind={item.kind} /> }
-      : type === "library"
-        ? { title: item.name, subtitle: item.install, badge: item.version && <span className="rounded-md border border-line bg-fg/5 px-2 py-0.5 font-mono text-[11px] text-soft">v{item.version}</span> }
-        : type === "dataset"
-          ? { title: item.name, subtitle: item.id }
-          : { title: `${item.emoji ? `${item.emoji} ` : ""}${item.name}`, subtitle: item.id };
 
   return (
-    <DrawerShell type={type} scrollKey={key} itemId={item.id} hostedRepo={(item as { hostedRepo?: string }).hostedRepo} onClose={onClose} {...header}>
-      {type === "model" && <ModelDrawer key={key} model={item} hub={hub} onSelect={onSelect} />}
-      {type === "library" && <LibraryBody key={key} lib={item} hub={hub} onSelect={onSelect} />}
-      {type === "dataset" && <DatasetBody key={key} ds={item} hub={hub} onSelect={onSelect} />}
-      {type === "demo" && <DemoBody key={key} demo={item} hub={hub} onSelect={onSelect} />}
+    <DrawerShell
+      type={type}
+      scrollKey={`${type}:${item.id}`}
+      itemId={item.id}
+      hostedRepo={(item as { hostedRepo?: string }).hostedRepo}
+      pageHref={selectionHref(selection)}
+      onClose={onClose}
+      {...itemHeader(selection)}
+    >
+      <ItemBody selection={selection} hub={hub} onSelect={onSelect} />
     </DrawerShell>
   );
 }

@@ -239,4 +239,44 @@ Notes
 - This machine's git is 2.34.1: imports from github.com / gitlab.com / huggingface.co work, but `IMPORT_EXTRA_HOSTS` (self-hosted) stays refused until git ≥ 2.37, because DNS pinning (`http.curloptResolve`) needs it. Update git here, and rebuild the production image for Debian's patched git
 - The worker logs a warning at startup when git is older than 2.39
 
-**Next: Phase B** (private repos with a pasted token), then **Phase C** (connect GitHub/GitLab, read-only).
+**Phase B — done (2026-12-08): private repos with a pasted token**
+- `IMPORT_SECRET_KEY` (32 bytes, base64; a malformed key stops startup). `app/services/secretbox.py`: AES-256-GCM, every ciphertext bound to its row (`job:<id>`, `conn:<user>:<host>`), so a copied ciphertext won't decrypt elsewhere
+- `POST /imports/preview` and `POST /imports` take `token`; the job stores it encrypted in `token_enc` and clears it when the job ends, fails or is canceled. `repo_imports.auth` records `token` / `connection` (shown on the progress page, never the token)
+- git gets the token as `http.<origin>/.extraHeader` through `GIT_CONFIG_COUNT/KEY/VALUE` environment variables: never in argv (`ps`), never in a URL, never in the repo's config, and only sent to that one server. Error text is scrubbed of the token and its Basic-auth forms
+- Web: "Private repository?" on `/new/import` (password field, per-provider "create a read-only token" link), warning when a private source is made public
+
+**Phase C — done (2026-12-08): connect GitHub / GitLab (read-only) + picker**
+- `provider_connections` table (migration `494f0d1e2fd3`); `app/services/connections.py`, `app/routers/connections.py`: `GET /connections`, `POST /connections/{provider}/start`, `POST /connections/{provider}/finish`, `GET /connections/{provider}/repos`, `DELETE /connections/{provider}`
+- **Change from §4/§6.6:** the code exchange happens on the API, not on the website, so the token never reaches the website at all and no internal-secret endpoint is needed. The `state` is HMAC-signed by the API and names the member, provider and server (10 minutes); the PKCE verifier is derived from it on the API; the website also keeps the state in a `/connect`-scoped cookie and checks it in the callback (ties the flow to the browser)
+- GitHub: GitHub App user tokens (8 h) are refreshed automatically; refresh runs in its own transaction under a row lock (refresh tokens are single-use). A refused refresh returns 409 `code: "reconnect"` and the UI offers "Connect again". Disconnect revokes the grant (`DELETE /applications/{client_id}/grant`)
+- GitLab: gitlab.com and self-hosted servers (`GITLAB_SELF_HOSTED=host=id:secret`, also allowed as import hosts), scopes `read_api read_repository`, repos with Reporter+ access. Disconnect calls `/oauth/revoke`
+- Imports with `useConnection: true` copy a fresh access token into the job (encrypted, bound to the job)
+- Web: `/connect/[provider]` + `/callback` routes; picker "Import from your account" on `/new/import` (search, show more, "choose which repositories we can read" link); **Connected accounts** card on `/account`
+- Entry points: **+ menu** in the header (New repository / Import repository), Import item in the account menu, Import + New buttons on Explore and on your own profile's Repositories tab, "create or import" in empty states
+- 15 new tests (150 total): secretbox binding/tamper/expiry, scrubbing, private import end to end with a token (token only in git's env, scoped header, gone from the row afterwards, not in config/audit), revoked token mid-queue, key off → 503, connect flow (PKCE verifier matches challenge, no token in responses, encrypted at rest, audit), foreign/tampered/wrong-provider state refused, not configured → 404, GitHub + GitLab repo lists, refresh + reconnect, disconnect revokes, import through a connected account, self-hosted GitLab parsing
+- Checked by hand: bad token against real GitHub gives the friendly message; `/connect/github` redirects with S256 PKCE and sets the `/connect` cookie; a callback with a wrong state is refused; picker, account card and menus render
+
+**Next: Phase D** (admin list of recent imports, optional approval switch, extra hosts in the admin panel).
+
+---
+
+## 11. Setting up "Connect GitHub / GitLab"
+
+Both need `IMPORT_SECRET_KEY` in `api/.env`. Everything below goes in `api/.env` (the API does the OAuth exchange; the website needs nothing).
+
+**GitHub** (a GitHub App, not the sign-in OAuth app): github.com → Settings → Developer settings → **GitHub Apps → New GitHub App**
+- Homepage URL: your site. **Callback URL:** `<APP_URL>/connect/github/callback`. Leave "Expire user authorization tokens" **on**. Tick **"Request user authorization (OAuth) during installation"**: Connect then opens GitHub's install page, where the member picks repositories and authorizes in one step (like Vercel), and GitHub returns to the callback with a code
+- **Setup URL:** leave empty (GitHub disables it when OAuth during installation is on; the callback is used instead)
+- Webhook: **off** (untick Active)
+- Permissions → Repository: **Contents: Read-only**, **Metadata: Read-only**. Nothing else (no account permissions)
+- "Where can this app be installed?": **Any account**
+- After creating: copy the **Client ID** → `GITHUB_APP_CLIENT_ID`, generate a **client secret** → `GITHUB_APP_CLIENT_SECRET`, and the app's URL name (github.com/apps/**<slug>**) → `GITHUB_APP_SLUG`. No private key is needed
+- Members: Connect GitHub → GitHub's "Install & Authorize" page (pick repositories) → back on /new/import with the list. If GitHub returns without a code (already installed, or repositories changed later), the callback continues with a plain authorize (PKCE), which GitHub approves without another prompt. "Choose repositories" / "Missing a repository?" reopen the install page the same way
+
+**GitLab.com:** gitlab.com → Edit profile → **Applications → Add new application**
+- Redirect URI: `<APP_URL>/connect/gitlab/callback`; **Confidential: yes**; scopes: **read_api**, **read_repository** only
+- Application ID → `GITLAB_CLIENT_ID`, Secret → `GITLAB_CLIENT_SECRET`
+
+**Self-hosted GitLab:** the same application on that server, then `GITLAB_SELF_HOSTED=git.example.org=<id>:<secret>` (comma-separate several). Imports from self-hosted servers need git ≥ 2.37 on the API server (DNS pinning)
+
+Restart the API after changing `.env`.

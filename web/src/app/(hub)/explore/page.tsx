@@ -33,9 +33,14 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <h1 className="display mt-1 text-3xl text-fg">Explore repositories</h1>
           <p className="mt-1.5 text-sm text-muted">Models, datasets and code that people host here. Clone anything public.</p>
         </div>
-        <Link href="/new" className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-brand-fg transition hover:bg-brand-hover">
-          New repository
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/new/import" className="rounded-lg border border-line-strong bg-surface-2 px-3.5 py-2 text-sm font-medium text-fg transition hover:bg-fg/10">
+            Import repository
+          </Link>
+          <Link href="/new" className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-brand-fg transition hover:bg-brand-hover">
+            New repository
+          </Link>
+        </div>
       </header>
 
       <form action="/explore" className="flex flex-wrap items-center gap-3">
@@ -92,9 +97,15 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <p className="mt-1 text-sm text-muted">
             {q || kind ? "Try another search." : "Be the first: "}
             {!(q || kind) && (
-              <Link href="/new" className="text-brand-hover hover:underline">
-                create one
-              </Link>
+              <>
+                <Link href="/new" className="text-brand-hover hover:underline">
+                  create one
+                </Link>{" "}
+                or{" "}
+                <Link href="/new/import" className="text-brand-hover hover:underline">
+                  import one from GitHub, GitLab or Hugging Face
+                </Link>
+              </>
             )}
           </p>
         </div>

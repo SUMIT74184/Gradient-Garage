@@ -39,7 +39,9 @@ function fieldErrors(body: Record<string, unknown>): Record<string, string> | un
   for (const issue of issues) {
     const path = (issue.loc ?? []).filter((p) => p !== "body" && !TYPES.has(String(p)));
     const key = String(path[0] ?? "_");
-    out[key] ??= (issue.msg ?? "Invalid value").replace(/^Value error, /, "");
+    // Nested fields (benchmarks, the training report) say where: "curves.0.series: …"
+    const where = path.length > 1 ? `${path.slice(1).join(".")}: ` : "";
+    out[key] ??= where + (issue.msg ?? "Invalid value").replace(/^Value error, /, "");
   }
   return out;
 }

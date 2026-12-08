@@ -8,7 +8,9 @@ import TerminalDemo from "@/components/motion/TerminalDemo";
 import WordFlip from "@/components/motion/WordFlip";
 import { Logo } from "@/components/Navbar";
 import Rich from "@/components/Rich";
+import { href } from "@/config/sections";
 import type { SiteContent } from "@/lib/content/defaults";
+import { itemHref } from "@/lib/itemRoutes";
 import type { MLModel } from "@/lib/types";
 
 type WithContent = { content: SiteContent };
@@ -25,11 +27,6 @@ function varsFor(content: SiteContent, models: MLModel[] = []) {
     fineTunes: models.filter((m) => m.kind === "fine-tuned").length,
   };
 }
-
-const card =
-  "rounded-2xl border border-line bg-surface bg-origin-border p-6 text-sm shadow-lg min-h-[300px] flex flex-col";
-const pill =
-  "mt-auto inline-flex w-fit justify-center rounded-full border border-line bg-surface-2 px-5 py-3 text-sm font-medium tracking-tight text-fg transition-colors hover:bg-ink";
 
 /** "Built with" strip under the hero. */
 export function StackStrip({ content }: WithContent) {
@@ -114,7 +111,7 @@ export function TryItOut({ models, content }: WithContent & { models: MLModel[] 
   const copy = content.landing.tryIt;
   const vars = varsFor(content, models);
   const first = models.find((m) => m.task === "text-generation") ?? models[0];
-  const modelId = first?.id ?? "your-username/model";
+  const modelId = first?.id ?? "sumit74184/model";
   return (
     <>
       <h2 className="display col-span-full text-center text-3xl leading-tight tracking-tight md:text-4xl xl:text-5xl" data-reveal>
@@ -173,16 +170,40 @@ export function TryItOut({ models, content }: WithContent & { models: MLModel[] 
 export function Features({ models, content }: WithContent & { models: MLModel[] }) {
   const { site } = content;
   const vars = varsFor(content, models);
-  const [f1, f2, f3, f4] = content.landing.features.items;
-  const fineTunes = models.filter((m) => m.kind === "fine-tuned");
-  const lineageBase =
-    fineTunes.find((m) => fineTunes.filter((f) => f.baseModel === m.baseModel).length > 1)?.baseModel ??
-    fineTunes[0]?.baseModel ??
-    "base-model";
-  const lineageKids = fineTunes.filter((m) => m.baseModel === lineageBase).map((m) => m.id.split("/").pop()!);
-  const bars = models
-    .flatMap((m) => (m.benchmarks ?? []).filter((b) => b.name === "MMLU").map((b) => ({ label: m.name, value: b.score })))
-    .slice(0, 5);
+  const fineTunes = models.filter((m) => m.kind === "fine-tuned" && m.baseModel);
+  const lineageBase = fineTunes.find((m) => fineTunes.some((f) => f !== m && f.baseModel === m.baseModel))?.baseModel
+    ?? fineTunes[0]?.baseModel;
+  const lineageKids = fineTunes.filter((m) => m.baseModel === lineageBase).map((m) => m.id);
+  const checkpoint = models.find((m) => m.id === lineageBase) ?? models.find((m) => m.kind === "base") ?? models[0];
+  const bars = models.flatMap((m) => {
+    const score = m.benchmarks?.find((b) => b.name === "MMLU");
+    return score ? [{ label: m.name, value: score.score }] : [];
+  }).sort((a, b) => b.value - a.value).slice(0, 5);
+
+  const previews = [
+    <figure key="weights" className="relative flex h-full min-h-44 flex-col overflow-hidden">
+      <div aria-hidden="true" className="dot-bg absolute inset-0 opacity-60" />
+      <NeuralNet className="relative my-auto h-40 w-full" />
+      {checkpoint && (
+        <figcaption className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-brand/15 bg-ink/85 px-5 py-2 font-mono text-xs text-soft">
+          <span className="min-w-0 wrap-anywhere">{checkpoint.id}</span>
+          <span className="text-brand-hover">{[checkpoint.params, checkpoint.license].filter(Boolean).join(" · ")}</span>
+        </figcaption>
+      )}
+    </figure>,
+    lineageBase && <LineageTree key="lineage" base={lineageBase} branches={lineageKids} />,
+    bars.length > 0 && <BenchBars key="scores" items={bars} />,
+    <figure key="patch" className="mx-auto w-full max-w-md overflow-hidden rounded-lg border border-line-strong bg-ink font-mono text-xs">
+      <figcaption className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2.5 text-soft">
+        <span aria-hidden="true" className="text-brand">±</span> Model contribution
+      </figcaption>
+      <pre className="whitespace-pre-wrap wrap-anywhere border-l-2 border-emerald-400/70 bg-emerald-400/6 px-4 py-3 leading-5 text-emerald-200">
+        <code>{'+ { id: "you/your-model", kind: "fine-tuned" }'}</code>
+      </pre>
+      <pre className="whitespace-pre-wrap wrap-anywhere px-4 py-3 leading-5 text-soft"><code><span className="text-brand">$</span>{' git commit -m "add your-model"'}</code></pre>
+    </figure>,
+  ];
+  const destinations = [checkpoint ? itemHref("model", checkpoint.id) : href("model"), "#fine-tuned", "#leaderboard", site.githubUrl];
 
   return (
     <>
@@ -193,56 +214,28 @@ export function Features({ models, content }: WithContent & { models: MLModel[] 
         <footer className="mt-3 text-sm text-muted">— {site.author}</footer>
       </blockquote>
 
-      <div className={`${card} relative z-[2] overflow-hidden`} data-reveal>
-        <h3 className="display mb-6 text-2xl tracking-tight lg:text-3xl">{f1.title}</h3>
-        <p className="mb-6 max-w-md text-soft">
-          <Rich text={f1.body} vars={vars} />
-        </p>
-        <NeuralNet className="mt-auto h-56 w-full" />
-      </div>
-
-      <div className={`${card} bg-gradient-to-bl from-brand/15 via-transparent to-transparent`} data-reveal style={{ ["--reveal-delay" as string]: "120ms" }}>
-        <h3 className="display mb-6 text-2xl tracking-tight lg:text-3xl">{f2.title}</h3>
-        <p className="mb-4 text-soft">
-          <Rich text={f2.body} vars={vars} />
-        </p>
-        <LineageTree base={lineageBase} branches={lineageKids.length ? lineageKids : ["your-fine-tune"]} className="mb-6 w-full max-w-sm" />
-        {f2.cta && (
-          <a href="#fine-tuned" className={pill}>
-            {f2.cta}
-          </a>
-        )}
-      </div>
-
-      <div className={`${card} bg-gradient-to-tr from-brand/15 via-transparent to-transparent`} data-reveal>
-        <h3 className="display mb-6 text-2xl tracking-tight lg:text-3xl">{f3.title}</h3>
-        <p className="mb-6 text-soft">
-          <Rich text={f3.body} vars={vars} />
-        </p>
-        {bars.length > 1 && <BenchBars items={bars} className="mb-6" />}
-        {f3.cta && (
-          <a href="#leaderboard" className={pill}>
-            {f3.cta}
-          </a>
-        )}
-      </div>
-
-      <div className={`${card} bg-gradient-to-br from-brand/15 via-transparent to-transparent`} data-reveal style={{ ["--reveal-delay" as string]: "120ms" }}>
-        <h3 className="display mb-6 text-2xl tracking-tight lg:text-3xl">{f4.title}</h3>
-        <p className="mb-6 text-soft">
-          <Rich text={f4.body} vars={vars} />
-        </p>
-        <pre className="mb-6 overflow-x-auto rounded-xl border border-line bg-black/50 p-4 font-mono text-xs leading-relaxed text-muted">
-          <span className="text-olive">+</span> {"{"} id: <span className="text-gold-300">&quot;you/your-model&quot;</span>, kind:{" "}
-          <span className="text-gold-300">&quot;fine-tuned&quot;</span> {"}"}
-          {"\n"}
-          <span className="text-brand">$</span> git commit -m <span className="text-gold-300">&quot;add your-model&quot;</span>
-        </pre>
-        {f4.cta && (
-          <a href={site.githubUrl} target="_blank" rel="noopener" className={pill}>
-            {f4.cta}
-          </a>
-        )}
+      <div className="col-span-full grid min-w-0 gap-4 md:grid-cols-12 lg:gap-5">
+        {content.landing.features.items.map((feature, i) => (
+          <article key={feature.title} data-reveal className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface ${i === 0 || i === 3 ? "md:col-span-7" : "md:col-span-5"}`}>
+            {previews[i] && (
+              <div className={`grid flex-1 items-center border-b border-line ${i === 0 ? "bg-linear-to-br from-brand/25 via-brand/5 to-stone" : "bg-stone p-5 sm:px-8"}`}>
+                {previews[i]}
+              </div>
+            )}
+            <div className="p-6 lg:p-8">
+              <h3 className="display text-balance text-2xl leading-tight text-fg sm:text-3xl">{feature.title}</h3>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-soft lg:text-base">
+                <Rich text={feature.body} vars={vars} />
+              </p>
+              {(feature.cta || (i === 0 && checkpoint)) && destinations[i] && (
+                <a href={destinations[i]} target={i === 3 ? "_blank" : undefined} rel={i === 3 ? "noopener" : undefined}
+                  className="group mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-brand-hover underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                  {feature.cta || "View model card"}<span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">{i === 3 ? "↗" : "→"}</span>
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
     </>
   );
@@ -301,18 +294,26 @@ export function Faq({ content }: WithContent) {
   const items = content.landing.faq.items;
   const vars = varsFor(content);
   return (
-    <section id="faq" className="mx-auto mt-16 w-full max-w-[1100px] scroll-mt-24 px-6 md:px-12 lg:mt-24" data-reveal>
-      <h2 className="display mb-10 text-center text-3xl tracking-tight md:text-4xl lg:mb-14 lg:text-5xl">Frequently asked</h2>
-      <dl className="space-y-8 lg:space-y-10">
-        {items.map((f) => (
-          <div key={f.q}>
-            <dt className="mb-2 text-lg font-medium text-fg lg:text-xl">{f.q}</dt>
-            <dd className="leading-relaxed text-fg/80">
+    <section id="faq" aria-labelledby="faq-heading" className="grid scroll-mt-24 gap-6 border-y border-line py-8 md:grid-cols-[1fr_2fr] lg:gap-16 lg:py-12">
+      <h2 id="faq-heading" className="display max-w-xs text-balance text-3xl leading-tight text-fg lg:text-4xl">
+        Frequently asked questions
+      </h2>
+      <div className="divide-y divide-line rounded-xl border border-line bg-surface px-4 sm:px-6">
+        {items.map((f, i) => (
+          <details key={f.q} open={i === 0} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-5 text-base font-medium text-fg hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span aria-hidden="true" className="relative grid size-7 shrink-0 place-items-center rounded-full border border-line-strong text-brand-hover group-open:bg-brand/10">
+                <span className="absolute h-px w-2.5 bg-current" />
+                <span className="absolute h-2.5 w-px bg-current group-open:hidden" />
+              </span>
+            </summary>
+            <div className="max-w-prose pb-5 pr-3 text-sm leading-relaxed text-soft sm:pr-10 sm:text-base">
               <Rich text={f.a} vars={vars} />
-            </dd>
-          </div>
+            </div>
+          </details>
         ))}
-      </dl>
+      </div>
     </section>
   );
 }

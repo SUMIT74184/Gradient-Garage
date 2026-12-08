@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import SectionHeader from "@/components/SectionHeader";
 import { useSections } from "@/components/SiteContentProvider";
 import StatusBadges from "@/components/StatusBadges";
 import { SECTIONS } from "@/config/sections";
 import { EmptyState, Pill } from "@/components/ui";
 import { formatCompact, formatTask } from "@/lib/format";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Demo, MLModel, Selection } from "@/lib/types";
 
 function hash(s: string) {
@@ -47,9 +49,10 @@ export default function DemosSection({
                 key={d.id}
                 className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand/40"
               >
-                <button
-                  type="button"
-                  onClick={() => onSelect({ type: "demo", item: d })}
+                <Link
+                  href={itemHref("demo", d.id)}
+                  prefetch={false}
+                  onClick={openInPlace(() => onSelect({ type: "demo", item: d }))}
                   aria-label={`Open ${d.name}`}
                   className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
                 />

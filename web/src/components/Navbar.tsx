@@ -2,23 +2,24 @@
 
 import { OPEN_SEARCH_EVENT } from "@/components/CommandPalette";
 import AccountMenu from "@/components/AccountMenu";
+import NewMenu from "@/components/NewMenu";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { href } from "@/config/sections";
 
-/** Brand mark: a loss curve with the ball settled in its minimum. Mirrors src/app/icon.svg. */
+/** Brand mark: a loss curve with the ball settled at its minimum. Mirrors src/app/icon.svg. */
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="shrink-0">
       <rect width="32" height="32" rx="7" className="fill-brand" />
       <path
-        d="M7 9.5C10.5 25 21.5 25 25 9.5"
+        d="M7 6.5C8.5 18 12 23.5 17.5 23.5C21.5 23.5 24 21.5 25.5 18"
         fill="none"
         strokeWidth="2.75"
         strokeLinecap="round"
         className="stroke-brand-fg"
       />
-      <circle cx="16" cy="16.25" r="3" className="fill-brand-fg" />
+      <circle cx="17.5" cy="18.4" r="3" className="fill-brand-fg" />
     </svg>
   );
 }
@@ -83,6 +84,7 @@ export default function Navbar() {
             >
               <GitHubIcon className="size-5" />
             </a>
+            <NewMenu />
             <AccountMenu />
           </div>
         </nav>

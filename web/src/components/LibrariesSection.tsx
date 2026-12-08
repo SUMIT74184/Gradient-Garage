@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import CopyCommand from "@/components/CopyCommand";
+import LibraryCover from "@/components/LibraryCover";
 import SectionHeader from "@/components/SectionHeader";
 import { useSections } from "@/components/SiteContentProvider";
 import StatusBadges from "@/components/StatusBadges";
 import { SECTIONS } from "@/config/sections";
 import { EmptyState, LanguageDot, Pill } from "@/components/ui";
 import { formatCompact, formatDate } from "@/lib/format";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Library, Selection } from "@/lib/types";
 
 export default function LibrariesSection({
@@ -36,12 +39,16 @@ export default function LibrariesSection({
               className="group relative flex flex-col rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2"
             >
               {/* Whole card opens the drawer; the copy box sits above this layer */}
-              <button
-                type="button"
-                onClick={() => onSelect({ type: "library", item: lib })}
+              <Link
+                href={itemHref("library", lib.id)}
+                prefetch={false}
+                onClick={openInPlace(() => onSelect({ type: "library", item: lib }))}
                 aria-label={`Open ${lib.name}`}
                 className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
               />
+              <div className="pointer-events-none mb-4">
+                <LibraryCover lib={lib} />
+              </div>
               <div className="pointer-events-none flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="truncate font-mono text-base font-semibold text-fg group-hover:text-brand-hover">

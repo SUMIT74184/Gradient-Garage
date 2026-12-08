@@ -19,13 +19,13 @@
       "Rep segmentation",
       "Form rules DSL"
     ],
-    "usage": "from posekit import Tracker, rules\n\ntracker = Tracker(\"your-username/ex-posture\")\nfor frame in tracker.stream(\"squat.mp4\"):\n    if rules.knees_over_toes(frame.pose):\n        print(frame.t, \"knees too far forward\")",
+    "usage": "from posekit import Tracker, rules\n\ntracker = Tracker(\"sumit74184/ex-posture\")\nfor frame in tracker.stream(\"squat.mp4\"):\n    if rules.knees_over_toes(frame.pose):\n        print(frame.t, \"knees too far forward\")",
     "usedBy": [
-      "your-username/ex-posture"
+      "sumit74184/ex-posture"
     ],
     "updatedAt": "2026-10-20",
     "links": {
-      "github": "https://github.com/your-username/posekit"
+      "github": "https://github.com/sumit74184/posekit"
     }
   },
   {
@@ -48,17 +48,17 @@
       "WER for speech",
       "JSON + Markdown reports"
     ],
-    "usage": "evalkit run your-username/nova-1.1b-instruct --suite mmlu,hellaswag,arc-c\nevalkit export --format gradient-garage > benchmarks.json",
+    "usage": "evalkit run sumit74184/nova-1.1b-instruct --suite mmlu,hellaswag,arc-c\nevalkit export --format gradient-garage > benchmarks.json",
     "usedBy": [
-      "your-username/nova-1.1b",
-      "your-username/nova-1.1b-instruct",
-      "your-username/nova-coder-1.1b",
-      "your-username/vit-small-plants",
-      "your-username/whisper-small-hi"
+      "sumit74184/nova-1.1b",
+      "sumit74184/nova-1.1b-instruct",
+      "sumit74184/nova-coder-1.1b",
+      "sumit74184/vit-small-plants",
+      "sumit74184/whisper-small-hi"
     ],
     "updatedAt": "2026-10-05",
     "links": {
-      "github": "https://github.com/your-username/evalkit"
+      "github": "https://github.com/sumit74184/evalkit"
     }
   },
   {
@@ -82,11 +82,11 @@
       "Alert webhooks"
     ],
     "usedBy": [
-      "your-username/airport-ops"
+      "sumit74184/airport-ops"
     ],
     "updatedAt": "2026-09-12",
     "links": {
-      "github": "https://github.com/your-username/crowdflow"
+      "github": "https://github.com/sumit74184/crowdflow"
     }
   },
   {
@@ -94,7 +94,7 @@
     "name": "Gradient Garage",
     "description": "This site: an open-source hub for your models, libraries, datasets and demos.",
     "language": "TypeScript",
-    "install": "npx degit your-username/gradient-garage my-hub",
+    "install": "npx degit sumit74184/gradient-garage my-hub",
     "stars": 21,
     "license": "mit",
     "tags": [
@@ -108,7 +108,7 @@
     ],
     "updatedAt": "2026-11-11",
     "links": {
-      "github": "https://github.com/your-username/gradient-garage"
+      "github": "https://github.com/sumit74184/gradient-garage"
     }
   }
 ]

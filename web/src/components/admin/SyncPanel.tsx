@@ -209,7 +209,7 @@ export default function SyncPanel({ status, settingsVersion }: { status: SyncSta
                 id="hf-authors"
                 value={authorsText}
                 onChange={(e) => setAuthorsText(e.target.value)}
-                placeholder="your-username, your-org"
+                placeholder="sumit74184, your-org"
                 className={`${inputClass} mt-1.5 font-mono`}
               />
               <p className="mt-1 text-[11px] text-muted">Users or organisations, comma-separated (max 10).</p>

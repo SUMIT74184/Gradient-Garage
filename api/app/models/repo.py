@@ -4,7 +4,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Index, Integer, LargeBinary, String, Text, func
+from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Index, Integer, LargeBinary, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
@@ -132,7 +132,9 @@ class RepoImport(Base):
     bytes_received: Mapped[int] = mapped_column(BigInteger, default=0)
     error: Mapped[str] = mapped_column(Text, default="")
     warnings: Mapped[list] = mapped_column(JSONB, default=list)
-    # Access token for a private source, encrypted; cleared as soon as the job ends (Phase B)
+    # "" (public source), "token" (pasted) or "connection" (the member's connected account)
+    auth: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    # Access token for a private source, AES-GCM encrypted and bound to this row; cleared as soon as the job ends
     token_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -142,3 +144,28 @@ class RepoImport(Base):
 
     # Loaded separately: jobs are locked with FOR UPDATE, which can't apply to an outer join
     user: Mapped[User] = relationship()
+
+
+class ProviderConnection(Base):
+    """A member's connected GitHub / GitLab account, read-only, used to list and import their repos.
+
+    Separate from OAuthAccount (sign-in): a connection never signs anyone in. Tokens are AES-GCM encrypted."""
+
+    __tablename__ = "provider_connections"
+    __table_args__ = (UniqueConstraint("user_id", "host", name="uq_provider_connections_user_host"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # github | gitlab
+    provider: Mapped[str] = mapped_column(String(20))
+    # github.com, gitlab.com or a self-hosted GitLab host
+    host: Mapped[str] = mapped_column(String(255))
+    provider_user_id: Mapped[str] = mapped_column(String(64))
+    login: Mapped[str] = mapped_column(String(255))
+    scopes: Mapped[str] = mapped_column(String(500), default="")
+    access_token_enc: Mapped[bytes] = mapped_column(LargeBinary)
+    refresh_token_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    refresh_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

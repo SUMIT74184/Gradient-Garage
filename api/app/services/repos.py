@@ -40,6 +40,8 @@ RESERVED = {
     "new", "notifications", "org", "orgs", "organizations", "people", "pricing", "privacy", "repos", "reset", "robots.txt",
     "root", "search", "security", "settings", "signin", "signup", "sitemap.xml", "spaces", "static", "status",
     "support", "system", "team", "terms", "tokens", "user", "users", "verify", "www", "_next",
+    # Item pages (web/src/lib/itemRoutes.ts) and /compare
+    "checkpoints", "playground", "corpus", "toolkit", "compare",
 }
 
 SORTS = {

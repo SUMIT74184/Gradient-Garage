@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { clearHistory, resendVerification, setBookmark } from "@/app/admin/auth-actions";
 import { TypeIcon, type ItemType } from "@/components/ui";
 import { useSections } from "@/components/SiteContentProvider";
+import { itemHref } from "@/lib/itemRoutes";
 
 export type LibraryEntry = {
   type: ItemType;
@@ -13,7 +14,7 @@ export type LibraryEntry = {
   lastViewedAt?: string;
 };
 
-const open = (e: LibraryEntry) => `/?open=${e.type}:${encodeURIComponent(e.item.id)}`;
+const open = (e: LibraryEntry) => itemHref(e.type, e.item.id);
 
 function ago(iso?: string) {
   if (!iso) return "";

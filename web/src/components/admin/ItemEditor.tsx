@@ -9,7 +9,7 @@ import { ImageField } from "@/components/admin/MediaPicker";
 import RevisionsPanel from "@/components/admin/RevisionsPanel";
 import { BenchmarksEditor, ChipsInput, Field } from "@/components/admin/fields";
 import { Card, LabelChip, StatusPill, buttonClass, formatWhen, inputClass } from "@/components/admin/ui";
-import { BADGES, FIELDS, LINK_KEYS, LINK_LABEL, editableKeys, emptyValues, type FieldDef } from "@/lib/admin/schema";
+import { BADGES, FIELDS, LINK_KEYS, LINK_LABEL, TRAINING_EXAMPLE, editableKeys, emptyValues, type FieldDef } from "@/lib/admin/schema";
 import type {
   ActionResult,
   AdminItem,
@@ -24,9 +24,13 @@ import type { Badge } from "@/lib/types";
 
 type Banner = { tone: "error" | "success" | "conflict"; text: string } | null;
 
+const jsonKeys = (type: ContentType) => FIELDS[type].filter((f) => f.kind === "json").map((f) => f.key);
+
 function pick(type: ContentType, item: AdminItem): ItemValues {
   const out = emptyValues(type);
   for (const k of editableKeys(type)) if (k in item) out[k] = item[k];
+  // JSON fields are edited as text
+  for (const k of jsonKeys(type)) out[k] = out[k] ? JSON.stringify(out[k], null, 2) : "";
   return out;
 }
 
@@ -43,13 +47,34 @@ function normalize(type: ContentType, values: ItemValues): Record<string, unknow
     if (k === "contentDate" && v === "") v = null;
     if (k === "labelIds") v = [...(v as string[])].sort();
     if (k === "links") v = Object.fromEntries(Object.entries(v as Record<string, string>).filter(([, u]) => u.trim()).map(([n, u]) => [n, u.trim()]));
-    if (k === "benchmarks") v = (v as BenchmarkRow[]).map((b) => ({ ...b, name: b.name.trim(), unit: b.unit?.trim() || null, lowerIsBetter: !!b.lowerIsBetter }));
+    if (k === "benchmarks")
+      v = (v as BenchmarkRow[]).map((b) => ({
+        name: b.name.trim(),
+        score: b.score,
+        unit: b.unit?.trim() || null,
+        lowerIsBetter: !!b.lowerIsBetter,
+        command: b.command?.trim() || null,
+        evaluatedAt: b.evaluatedAt || null,
+        commit: b.commit?.trim() || null,
+        outputsUrl: b.outputsUrl?.trim() || null,
+      }));
+    if (def?.kind === "json") v = parseJson(v as string).value;
     out[k] = v;
   }
   return out;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** "" → null; valid JSON → the object; otherwise the text itself plus the parse error. */
+function parseJson(text: string): { value: unknown; error?: string } {
+  if (!text.trim()) return { value: null };
+  try {
+    return { value: JSON.parse(text) };
+  } catch (e) {
+    return { value: text, error: e instanceof Error ? e.message : "Invalid JSON" };
+  }
+}
 
 const LIFECYCLE: Record<AdminItem["status"], { action: Transition; label: string; primary?: boolean; hint: string }[]> = {
   draft: [
@@ -145,6 +170,17 @@ export default function ItemEditor({
   const save = () =>
     start(async () => {
       setBanner(null);
+      const badJson = Object.fromEntries(
+        jsonKeys(type).flatMap((k) => {
+          const { error } = parseJson((values[k] as string) ?? "");
+          return error ? [[k, `Not valid JSON: ${error}`]] : [];
+        }),
+      );
+      if (Object.keys(badJson).length) {
+        setErrors(badJson);
+        setBanner({ tone: "error", text: "Fix the JSON before saving." });
+        return;
+      }
       if (isNew) {
         const res = await createItem(type, currentNorm);
         if (res.ok) {
@@ -215,6 +251,26 @@ export default function ItemEditor({
             </option>
           ))}
         </select>
+      );
+    } else if (f.kind === "json") {
+      control = (
+        <div className="space-y-2">
+          <textarea
+            id={id}
+            value={(v as string) ?? ""}
+            onChange={(e) => set(f.key, e.target.value)}
+            rows={(v as string)?.trim() ? 14 : 3}
+            spellCheck={false}
+            aria-invalid={invalid}
+            placeholder="{ }"
+            className={`${inputClass} font-mono text-xs leading-relaxed`}
+          />
+          {!(v as string)?.trim() && f.key === "training" && (
+            <button type="button" onClick={() => set(f.key, JSON.stringify(TRAINING_EXAMPLE, null, 2))} className={buttonClass.secondary}>
+              Insert example
+            </button>
+          )}
+        </div>
       );
     } else if (f.kind === "textarea" || f.kind === "code") {
       control = (
@@ -307,7 +363,7 @@ export default function ItemEditor({
                 help={type === "library" ? "Unique slug, e.g. posekit" : "Hugging Face style owner/name. Used to link items together"}
                 htmlFor="f-slug"
               >
-                <input id="f-slug" value={values.slug} onChange={(e) => set("slug", e.target.value)} required aria-invalid={!!errors.slug} className={`${inputClass} font-mono`} placeholder={type === "library" ? "posekit" : "your-username/name"} />
+                <input id="f-slug" value={values.slug} onChange={(e) => set("slug", e.target.value)} required aria-invalid={!!errors.slug} className={`${inputClass} font-mono`} placeholder={type === "library" ? "posekit" : "sumit74184/name"} />
               </Field>
               <Field label="Description" error={errors.description} htmlFor="f-description" wide>
                 <textarea id="f-description" value={values.description} onChange={(e) => set("description", e.target.value)} rows={3} className={inputClass} />

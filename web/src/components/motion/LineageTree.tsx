@@ -1,41 +1,21 @@
-/** Base model branching into fine-tunes, drawn in when it scrolls into view. */
-export default function LineageTree({
-  base,
-  branches,
-  className = "",
-}: {
-  base: string;
-  branches: string[];
-  className?: string;
-}) {
-  const kids = branches.slice(0, 3);
-  const H = 56 + kids.length * 44;
+/** Show the parent checkpoint and its immediate descendants. */
+export default function LineageTree({ base, branches }: { base: string; branches: string[] }) {
+  const ownerEnd = base.lastIndexOf("/") + 1;
   return (
-    <svg viewBox={`0 0 360 ${H}`} className={className} aria-hidden="true">
-      <rect x="8" y="10" width="150" height="28" rx="6" fill="rgb(220 220 225 / 0.05)" stroke="rgb(220 220 225 / 0.18)" />
-      <text x="18" y="28" fill="#ededee" fontSize="11" fontFamily="var(--font-geist-mono)">
-        {base.length > 20 ? `${base.slice(0, 19)}…` : base}
-      </text>
-      {kids.map((c, i) => {
-        const y = 64 + i * 44;
-        const d = `M40 38 V${y + 14} H190`;
-        return (
-          <g key={c}>
-            <path
-              d={d}
-              fill="none"
-              className="stroke-brand"
-              strokeWidth="1.4"
-              strokeDasharray="400"
-              style={{ animation: `draw-line 1.4s ${0.3 + i * 0.25}s cubic-bezier(.2,.7,.2,1) both` }}
-            />
-            <rect x="190" y={y} width="162" height="28" rx="6" className="fill-brand/10 stroke-brand/40" />
-            <text x="200" y={y + 18} fill="#ffd989" fontSize="11" fontFamily="var(--font-geist-mono)">
-              {c.length > 21 ? `${c.slice(0, 20)}…` : c}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <figure aria-label="Model lineage" className="mx-auto w-full max-w-sm font-mono text-xs">
+      <figcaption className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-brand/35 bg-brand/8 px-3 py-2.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-hover">Base</span>
+        <span className="min-w-0 wrap-anywhere text-fg"><span className="text-muted">{base.slice(0, ownerEnd)}</span>{base.slice(ownerEnd)}</span>
+      </figcaption>
+      <ul aria-label="Fine-tunes" className="ml-5">
+        {branches.slice(0, 3).map((id) => (
+          <li key={id} className="relative pl-6 pt-2.5 before:absolute before:inset-y-0 before:left-0 before:border-l before:border-brand/45 after:absolute after:bottom-4 after:left-0 after:w-6 after:border-b after:border-brand/45 last:before:bottom-4">
+            <span className="block w-fit max-w-full wrap-anywhere rounded-md border border-line bg-surface-2 px-3 py-1.5 leading-5 text-soft" title={id}>
+              {id.slice(id.lastIndexOf("/") + 1)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </figure>
   );
 }

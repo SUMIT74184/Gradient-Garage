@@ -28,11 +28,80 @@ Count = Annotated[int, Field(ge=0)]
 LINK_KEYS = {"huggingface", "github", "paper", "demo", "docs", "pypi", "npm"}
 
 
+def _http_url(v: Optional[str]) -> Optional[str]:
+    if v and not v.startswith(("https://", "http://")):
+        raise ValueError("must be an http(s) URL")
+    return v or None
+
+
 class BenchmarkIn(CamelModel):
     name: Annotated[str, Field(min_length=1, max_length=100)]
     score: float
     unit: Optional[Annotated[str, Field(max_length=20)]] = None
     lower_is_better: bool = False
+    # Provenance: the exact command, when, at which commit, and the raw outputs
+    command: Optional[Annotated[str, Field(max_length=2000)]] = None
+    evaluated_at: Optional[date] = None
+    commit: Optional[Annotated[str, Field(max_length=64)]] = None
+    outputs_url: Optional[Annotated[str, Field(max_length=1000)]] = None
+
+    @field_validator("outputs_url")
+    @classmethod
+    def _outputs_url(cls, v: Optional[str]) -> Optional[str]:
+        return _http_url(v)
+
+
+# ---------- training report ----------
+
+
+class CurveSeries(CamelModel):
+    label: Annotated[str, Field(min_length=1, max_length=40)]
+    # [x, y] pairs, x usually the training step
+    points: Annotated[list[tuple[float, float]], Field(max_length=2000)]
+
+
+class Curve(CamelModel):
+    title: Annotated[str, Field(min_length=1, max_length=80)]
+    x_label: Optional[Annotated[str, Field(max_length=40)]] = None
+    # Absent means lower is better (a loss curve)
+    lower_is_better: Optional[bool] = None
+    series: Annotated[list[CurveSeries], Field(min_length=1, max_length=6)]
+
+
+class DataShare(CamelModel):
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    # Percent of the training mix
+    share: Annotated[float, Field(ge=0, le=100)]
+    note: Optional[Annotated[str, Field(max_length=200)]] = None
+
+
+class Finding(CamelModel):
+    result: Literal["worked", "failed", "note"] = "note"
+    text: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class TrainingReport(CamelModel):
+    """Everything about how a checkpoint was trained. Every field is optional."""
+
+    summary: Optional[Annotated[str, Field(max_length=500)]] = None
+    method: Optional[Annotated[str, Field(max_length=120)]] = None
+    framework: Optional[Annotated[str, Field(max_length=120)]] = None
+    hardware: Optional[Annotated[str, Field(max_length=120)]] = None
+    gpu_hours: Optional[Annotated[float, Field(ge=0)]] = None
+    wall_clock_hours: Optional[Annotated[float, Field(ge=0)]] = None
+    cost_usd: Optional[Annotated[float, Field(ge=0)]] = None
+    trained_at: Optional[date] = None
+    hyperparameters: Annotated[dict[str, Union[str, float, int, bool]], Field(max_length=60)] = Field(default_factory=dict)
+    data_mix: Annotated[list[DataShare], Field(max_length=30)] = Field(default_factory=list)
+    curves: Annotated[list[Curve], Field(max_length=8)] = Field(default_factory=list)
+    findings: Annotated[list[Finding], Field(max_length=40)] = Field(default_factory=list)
+    command: Optional[Annotated[str, Field(max_length=4000)]] = None
+    logs_url: Optional[Annotated[str, Field(max_length=1000)]] = None
+
+    @field_validator("logs_url")
+    @classmethod
+    def _logs_url(cls, v: Optional[str]) -> Optional[str]:
+        return _http_url(v)
 
 
 class CommonFields(CamelModel):
@@ -79,6 +148,8 @@ class ModelFields(CommonFields):
     likes: Count = 0
     capabilities: list[str] = Field(default_factory=list)
     usage: Optional[str] = None
+    gguf: Optional[ShortStr] = None
+    training: Optional[TrainingReport] = None
     benchmarks: list[BenchmarkIn] = Field(default_factory=list)
 
 

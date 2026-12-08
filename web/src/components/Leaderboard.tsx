@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { KindBadge } from "@/components/ModelCard";
 import SectionHeader from "@/components/SectionHeader";
 import { formatScore } from "@/lib/format";
+import { ReproducibleBadge, isReproducible } from "@/components/model/EvalsPanel";
+import { compareHref } from "@/lib/compare";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { MLModel } from "@/lib/types";
 
 export default function Leaderboard({
@@ -43,7 +47,7 @@ export default function Leaderboard({
         eyebrow="Benchmarks"
         title="Ranked on"
         accent="real evals."
-        description="Compare models on a single benchmark. Scores are self-reported in the model registry."
+        description="Compare models on a single benchmark. Scores marked ✓ were published with the exact command that produced them."
       />
 
       {benchmarks.length === 0 ? (
@@ -101,16 +105,17 @@ export default function Leaderboard({
                         {i + 1}
                       </td>
                       <td className="px-4 py-2">
-                        <button
-                          type="button"
+                        <Link
+                          href={itemHref("model", model.id)}
+                          prefetch={false}
                           onClick={(e) => {
                             e.stopPropagation();
-                            onSelect(model);
+                            openInPlace(() => onSelect(model))(e);
                           }}
                           className="text-left font-medium text-fg hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-brand"
                         >
                           {model.name}
-                        </button>
+                        </Link>
                         <div className="font-mono text-xs text-muted">{model.id}</div>
                       </td>
                       <td className="px-4 py-2">
@@ -127,6 +132,7 @@ export default function Leaderboard({
                           <span className="w-14 text-right font-semibold tabular-nums text-gold-300">
                             {formatScore(bench.score, bench.unit)}
                           </span>
+                          <span className="w-5">{isReproducible(bench) && <ReproducibleBadge compact />}</span>
                         </div>
                       </td>
                     </tr>
@@ -135,6 +141,13 @@ export default function Leaderboard({
               </tbody>
             </table>
           </div>
+          {rows.length > 1 && (
+            <div className="mt-3 text-center">
+              <Link href={compareHref(rows.slice(0, 3).map((r) => r.model.id))} className="text-sm text-muted hover:text-brand-hover">
+                Compare the top {Math.min(3, rows.length)} side by side →
+              </Link>
+            </div>
+          )}
         </>
       )}
     </section>

@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { logout } from "@/app/admin/auth-actions";
 import { useMember } from "@/components/MemberProvider";
+
+const noSubscribe = () => () => {};
 
 /** Log in / Sign up when signed out; an avatar menu when signed in. */
 export default function AccountMenu() {
   const { user } = useMember();
+  // False while hydrating, true after. The header can stream in after the session check has
+  // finished, so hydrate the placeholder the server sent rather than the already-known state.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -25,7 +30,7 @@ export default function AccountMenu() {
   }, [open]);
 
   // Keep the space while we check the session, so the header doesn't jump
-  if (user === undefined) return <span className="inline-block h-8 w-[136px] max-sm:w-[76px]" aria-hidden="true" />;
+  if (user === undefined || !hydrated) return <span className="inline-block h-8 w-[136px] max-sm:w-[76px]" aria-hidden="true" />;
 
   if (!user) {
     return (
@@ -87,6 +92,9 @@ export default function AccountMenu() {
             <Link role="menuitem" href="/new" className={item} onClick={() => setOpen(false)}>
               New repository
             </Link>
+            <Link role="menuitem" href="/new/import" className={item} onClick={() => setOpen(false)}>
+              Import repository
+            </Link>
             <Link role="menuitem" href="/people" className={item} onClick={() => setOpen(false)}>
               People
             </Link>
@@ -94,6 +102,9 @@ export default function AccountMenu() {
           <div className="py-1">
             <Link role="menuitem" href="/account#saved" className={item} onClick={() => setOpen(false)}>
               Saved &amp; recently viewed
+            </Link>
+            <Link role="menuitem" href="/account#connections" className={item} onClick={() => setOpen(false)}>
+              Connected accounts
             </Link>
             <Link role="menuitem" href="/account#appearance" className={item} onClick={() => setOpen(false)}>
               Appearance

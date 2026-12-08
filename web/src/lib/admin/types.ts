@@ -8,7 +8,17 @@ export type AdminLabel = { id: string; name: string; color: string; description:
 export type LabelWithCount = AdminLabel & { count: number };
 export type TagWithCount = { id: string; name: string; slug: string; count: number };
 
-export type BenchmarkRow = { name: string; score: number; unit?: string | null; lowerIsBetter?: boolean };
+export type BenchmarkRow = {
+  name: string;
+  score: number;
+  unit?: string | null;
+  lowerIsBetter?: boolean;
+  /** Provenance (all optional) */
+  command?: string | null;
+  evaluatedAt?: string | null;
+  commit?: string | null;
+  outputsUrl?: string | null;
+};
 
 /** Editable fields, camelCase, as the admin API sends and accepts them. Type-specific keys vary. */
 export type ItemValues = {

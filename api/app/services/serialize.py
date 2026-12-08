@@ -42,14 +42,24 @@ def snapshot(item: ContentItem) -> dict[str, Any]:
         elif name == "label_ids":
             value = sorted(str(lb.id) for lb in item.labels)
         elif name == "benchmarks":
-            value = [
-                {"name": b.name, "score": b.score, "unit": b.unit, "lowerIsBetter": b.lower_is_better}
-                for b in item.benchmarks  # type: ignore[attr-defined]
-            ]
+            value = [_benchmark(b) for b in item.benchmarks]  # type: ignore[attr-defined]
         else:
             value = getattr(item, name)
         out[to_camel(name)] = _json(value)
     return out
+
+
+def _benchmark(b: Any) -> dict[str, Any]:
+    return {
+        "name": b.name,
+        "score": b.score,
+        "unit": b.unit,
+        "lowerIsBetter": b.lower_is_better,
+        "command": b.command,
+        "evaluatedAt": _json(b.evaluated_at),
+        "commit": b.commit,
+        "outputsUrl": b.outputs_url,
+    }
 
 
 def diff(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[Any]]:
@@ -137,13 +147,12 @@ def public_out(item: ContentItem) -> dict[str, Any]:
             "library": m.library,
             "downloads": m.downloads,
             "likes": m.likes,
-            "benchmarks": [
-                _clean({"name": b.name, "score": b.score, "unit": b.unit, "lowerIsBetter": b.lower_is_better or None})
-                for b in m.benchmarks
-            ]
+            "benchmarks": [_clean({**_benchmark(b), "lowerIsBetter": b.lower_is_better or None}) for b in m.benchmarks]
             or None,
             "capabilities": m.capabilities or None,
             "usage": m.usage,
+            "training": m.training or None,
+            "gguf": m.gguf,
             "links": m.links or {},
             "source": m.source.value,
         }

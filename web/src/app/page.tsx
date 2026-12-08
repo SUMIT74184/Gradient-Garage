@@ -28,10 +28,10 @@ export default async function Home() {
         <Features models={models} content={content} />
       </div>
       <Dashboard hub={hub} />
-      <div className="mx-auto grid w-full max-w-[1400px] px-6 md:px-12">
+      <div className="mx-auto grid w-full max-w-[1400px] gap-12 px-6 md:px-12">
         <OpenSource models={models} content={content} />
+        <Faq content={content} />
       </div>
-      <Faq content={content} />
       <Footer content={content} />
       <RevealObserver />
       </MemberProvider>

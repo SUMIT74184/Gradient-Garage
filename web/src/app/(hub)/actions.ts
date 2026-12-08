@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api";
 import { adminApi, type AdminUser } from "@/lib/auth";
 import type { ActionResult } from "@/lib/admin/types";
 import { HUB_TAG } from "@/lib/hub";
-import type { AccessToken, ImportJob, ImportPreview, Repo, RepoKind, Visibility } from "@/lib/repos-shared";
+import type { AccessToken, ImportJob, ImportPreview, ProviderAccount, ProviderRepoPage, Repo, RepoKind, Visibility } from "@/lib/repos-shared";
 import { repoUrl } from "@/lib/repos-shared";
 
 function failure(e: unknown): { ok: false; error: string; status?: number; fieldErrors?: Record<string, string> } {
@@ -55,18 +55,22 @@ export async function createRepo(input: { name: string; kind: RepoKind; descript
 
 // ---------- imports (GitHub / GitLab / Hugging Face) ----------
 
-export async function previewImport(url: string) {
-  return run(() => adminApi<ImportPreview>("/imports/preview", { method: "POST", body: JSON.stringify({ url }) }), { reload: false });
+type Access = { token?: string; useConnection?: boolean };
+
+export async function previewImport(url: string, access: Access = {}) {
+  return run(() => adminApi<ImportPreview>("/imports/preview", { method: "POST", body: JSON.stringify({ url, ...access }) }), { reload: false });
 }
 
-export async function startImport(input: {
-  url: string;
-  name: string;
-  kind: RepoKind;
-  description: string;
-  visibility: Visibility;
-  confirmRights: boolean;
-}) {
+export async function startImport(
+  input: {
+    url: string;
+    name: string;
+    kind: RepoKind;
+    description: string;
+    visibility: Visibility;
+    confirmRights: boolean;
+  } & Access,
+) {
   let job: ImportJob;
   try {
     job = await adminApi<ImportJob>("/imports", { method: "POST", body: JSON.stringify(input) });
@@ -79,6 +83,17 @@ export async function startImport(input: {
 
 export async function getImport(id: string) {
   return run(() => adminApi<ImportJob>(`/imports/${encodeURIComponent(id)}`, { cache: "no-store" }), { reload: false });
+}
+
+/** The member's repositories at a connected GitHub / GitLab account */
+export async function listProviderRepos(provider: ProviderAccount["provider"], host: string, q: string, page: number) {
+  const params = new URLSearchParams({ host, q, page: String(page) });
+  return run(() => adminApi<ProviderRepoPage>(`/connections/${provider}/repos?${params}`, { cache: "no-store" }), { reload: false });
+}
+
+/** Removes the connection here and revokes our access at the provider */
+export async function disconnectAccount(provider: ProviderAccount["provider"], host: string) {
+  return run(() => adminApi<null>(`/connections/${provider}?${new URLSearchParams({ host })}`, { method: "DELETE" }));
 }
 
 export async function cancelImport(id: string) {

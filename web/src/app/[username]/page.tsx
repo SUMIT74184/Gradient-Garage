@@ -73,6 +73,10 @@ async function Overview({ profile, sample }: { profile: UserProfile; sample: boo
                 You don&apos;t have any repositories yet.{" "}
                 <Link href="/new" className="text-brand-hover hover:underline">
                   Create your first one
+                </Link>{" "}
+                or{" "}
+                <Link href="/new/import" className="text-brand-hover hover:underline">
+                  import one from GitHub, GitLab or Hugging Face
                 </Link>
                 .
               </>
@@ -96,7 +100,37 @@ async function TabBody({ tab, profile, sample }: { tab: ProfileTab; profile: Use
       return <Overview profile={profile} sample={sample} />;
     case "repositories": {
       const { data } = await getUserRepos(profile.username);
-      return <RepoList repos={data} sample={sample} empty={`${profile.username} doesn't have any public repositories yet.`} />;
+      if (!profile.isSelf || sample) {
+        return <RepoList repos={data} sample={sample} empty={`${profile.username} doesn't have any public repositories yet.`} />;
+      }
+      return (
+        <RepoList
+          repos={data}
+          actions={
+            <div className="ms-auto flex gap-2">
+              <Link href="/new/import" className="rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-sm font-medium text-fg transition hover:bg-fg/10">
+                Import
+              </Link>
+              <Link href="/new" className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-fg transition hover:bg-brand-hover">
+                New
+              </Link>
+            </div>
+          }
+          empty={
+            <>
+              You don&apos;t have any repositories yet.{" "}
+              <Link href="/new" className="text-brand-hover hover:underline">
+                Create one
+              </Link>{" "}
+              or{" "}
+              <Link href="/new/import" className="text-brand-hover hover:underline">
+                import one
+              </Link>
+              .
+            </>
+          }
+        />
+      );
     }
     case "stars": {
       const { data } = await getUserStars(profile.username, !!profile.isSelf);
@@ -182,7 +216,10 @@ export default async function ProfilePage(props: PageProps<"/[username]">) {
   return (
     <SiteContentProvider value={content}>
       <MemberProvider>
-        <Navbar />
+        {/* Navbar reads the current path (request data), so it streams in its own boundary */}
+        <Suspense fallback={<div className="h-14 border-b border-line" />}>
+          <Navbar />
+        </Suspense>
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 text-sm md:px-6 lg:px-8">
           <Suspense fallback={<Skeleton />}>
             <Profile {...props} />

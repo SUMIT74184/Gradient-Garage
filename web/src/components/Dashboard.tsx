@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import CommandPalette from "@/components/CommandPalette";
 import DatasetsSection from "@/components/DatasetsSection";
 import DemosSection from "@/components/DemosSection";
@@ -10,23 +11,65 @@ import HubOverview from "@/components/HubOverview";
 import Leaderboard from "@/components/Leaderboard";
 import LibrariesSection from "@/components/LibrariesSection";
 import ModelCatalog from "@/components/ModelCatalog";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { findSelection, parseItemPath, selectionHref } from "@/lib/itemRoutes";
 import type { Hub, MLModel, Selection } from "@/lib/types";
 
-/** Interactive sections share one detail drawer and the ⌘K palette. */
+/**
+ * Interactive sections share one detail drawer and the ⌘K palette.
+ *
+ * The open item lives in the URL: opening one pushes its page URL (/checkpoints/owner/name)
+ * with the native History API, so the address bar can be shared, Back closes the drawer and
+ * a refresh lands on the item's full page. The home page itself never navigates away.
+ */
 export default function Dashboard({ hub }: { hub: Hub }) {
-  const [selected, setSelected] = useState<Selection | null>(null);
-  const close = useCallback(() => setSelected(null), []);
-  const selectModel = useCallback((m: MLModel) => setSelected({ type: "model", item: m }), []);
-  // Deep link: /?open=model:owner/name (used by "Saved" and "Recently viewed" on /account)
+  const pathname = usePathname();
+  const { site } = useSiteContent();
+  const selected = useMemo(() => {
+    const p = parseItemPath(pathname);
+    return p ? findSelection(hub, p.type, p.id) : null;
+  }, [pathname, hub]);
+
+  // Whether the drawer's URL was pushed by us (so Close can go Back instead of adding history)
+  const pushed = useRef(false);
   useEffect(() => {
-    const open = new URLSearchParams(window.location.search).get("open");
-    if (!open) return;
-    const [type, ...rest] = open.split(":");
-    const id = rest.join(":").toLowerCase();
-    const lists = { model: hub.models, dataset: hub.datasets, demo: hub.demos, library: hub.libraries } as const;
-    const item = (lists[type as keyof typeof lists] as { id: string }[] | undefined)?.find((i) => i.id.toLowerCase() === id);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
-    if (item) setSelected({ type, item } as Selection);
+    if (!selected) pushed.current = false;
+  }, [selected]);
+
+  const open = useCallback((s: Selection) => {
+    const url = selectionHref(s);
+    if (parseItemPath(window.location.pathname)) {
+      // Already open: related items swap in place, so Back still closes the drawer in one step
+      window.history.replaceState(null, "", url);
+    } else {
+      window.history.pushState(null, "", url);
+      pushed.current = true;
+    }
+  }, []);
+  const close = useCallback(() => {
+    if (pushed.current) window.history.back();
+    else window.history.replaceState(null, "", "/");
+  }, []);
+  const selectModel = useCallback((m: MLModel) => open({ type: "model", item: m }), [open]);
+
+  // The tab shows the open item's name
+  useEffect(() => {
+    if (!selected) return;
+    const prev = document.title;
+    document.title = `${selected.item.name} · ${site.name}`;
+    return () => {
+      document.title = prev;
+    };
+  }, [selected, site.name]);
+
+  // Old deep links (/?open=model:owner/name) become the item's URL
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("open");
+    if (!param) return;
+    const [type, ...rest] = param.split(":");
+    const known = ["model", "demo", "dataset", "library"].includes(type);
+    const sel = known ? findSelection(hub, type as Selection["type"], rest.join(":")) : null;
+    if (sel) window.history.replaceState(null, "", selectionHref(sel));
   }, [hub]);
 
   const demoModelIds = useMemo(
@@ -43,14 +86,14 @@ export default function Dashboard({ hub }: { hub: Hub }) {
 
       <HubOverview hub={hub} />
       <ModelCatalog models={hub.models} demoModelIds={demoModelIds} onSelect={selectModel} />
-      <DemosSection demos={hub.demos} models={hub.models} onSelect={setSelected} />
+      <DemosSection demos={hub.demos} models={hub.models} onSelect={open} />
       <FineTunedSection models={hub.models} onSelect={selectModel} />
       <Leaderboard models={hub.models} onSelect={selectModel} />
-      <DatasetsSection datasets={hub.datasets} models={hub.models} onSelect={setSelected} />
-      <LibrariesSection libraries={hub.libraries} onSelect={setSelected} />
+      <DatasetsSection datasets={hub.datasets} models={hub.models} onSelect={open} />
+      <LibrariesSection libraries={hub.libraries} onSelect={open} />
 
-      <HubDrawer selection={selected} hub={hub} onSelect={setSelected} onClose={close} />
-      <CommandPalette hub={hub} onSelect={setSelected} />
+      <HubDrawer selection={selected} hub={hub} onSelect={open} onClose={close} />
+      <CommandPalette hub={hub} onSelect={open} />
     </div>
   );
 }

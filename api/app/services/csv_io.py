@@ -66,7 +66,7 @@ def _base_type(ann: Any) -> Any:
 
 def _kind(t: ContentType, field: str) -> str:
     """How a camelCase field is written in a cell: list | bool | int | json | text."""
-    if field == "benchmarks":
+    if field in ("benchmarks", "training"):
         return "json"
     ann = _base_type(FIELDS_BY_TYPE[t].model_fields[to_snake(field)].annotation)
     if get_origin(ann) is list:
@@ -123,7 +123,8 @@ def export_csv(db: Session, t: ContentType) -> str:
                 if kind == "list":
                     value = SEP.join(value or [])
                 elif kind == "json":
-                    value = json.dumps(value or [], ensure_ascii=False)
+                    # Benchmarks default to a list; an empty training report is an empty cell
+                    value = None if value is None and col == "training" else json.dumps(value or [], ensure_ascii=False)
                 elif kind == "bool":
                     value = "true" if value else "false"
             text = "" if value is None else str(value)
@@ -153,7 +154,7 @@ def _parse_cell(t: ContentType, col: str, raw: str, label_ids: dict[str, str]) -
         return [p.strip() for p in text.split("|") if p.strip()]
     if kind == "json":
         if not text:
-            return []
+            return None if col == "training" else []
         try:
             return json.loads(text)
         except json.JSONDecodeError as e:
@@ -184,7 +185,18 @@ def _norm(field: str, value: Any) -> Any:
         return sorted(value or [])
     if field == "links":
         return {k: v for k, v in (value or {}).items() if v}
+    if field == "training":
+        return _drop_none(value)
     return value
+
+
+def _drop_none(v: Any) -> Any:
+    """The stored training report omits empty optional fields; a freshly validated one has them as None."""
+    if isinstance(v, dict):
+        return {k: _drop_none(x) for k, x in v.items() if x is not None}
+    if isinstance(v, list):
+        return [_drop_none(x) for x in v]
+    return v
 
 
 def _decode(data: bytes) -> list[dict[str, str]]:

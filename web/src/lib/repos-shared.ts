@@ -41,7 +41,11 @@ export type ImportPreview = {
   tags: number;
   empty: boolean;
   maxMb: number;
+  /** How the source was read: a pasted token, the member's connected account, or anonymously */
+  auth: ImportAuth;
 };
+
+export type ImportAuth = "token" | "connection" | null;
 
 export type ImportStatus = "queued" | "running" | "done" | "failed" | "canceled";
 
@@ -56,6 +60,7 @@ export type ImportJob = {
   name: string;
   kind: RepoKind;
   visibility: Visibility;
+  auth: ImportAuth;
   bytesReceived: number;
   maxBytes: number;
   error: string | null;
@@ -65,6 +70,43 @@ export type ImportJob = {
   startedAt: string | null;
   finishedAt: string | null;
 };
+
+/** A GitHub / GitLab account the member connected (read-only) to import from */
+export type ProviderAccount = {
+  provider: "github" | "gitlab";
+  host: string;
+  label: string;
+  /** false until the site owner registers the GitHub App / GitLab application (the Connect button is then disabled) */
+  configured: boolean;
+  /** what the owner enters as the callback URL when registering the app */
+  callbackUrl: string;
+  /** GitHub: where the member chooses which repositories the app may read */
+  manageUrl: string | null;
+  connection: { login: string; connectedAt: string | null; lastUsedAt: string | null; scopes: string } | null;
+};
+
+export type Connections = { enabled: boolean; privateTokens: boolean; providers: ProviderAccount[] };
+
+export type ProviderRepo = {
+  fullName: string;
+  url: string;
+  private: boolean;
+  description: string;
+  sizeBytes: number | null;
+  updatedAt: string | null;
+};
+
+export type ProviderRepoPage = { items: ProviderRepo[]; hasMore: boolean; page: number; account: string; manageUrl: string | null };
+
+/** "github.com/owner/repo" or "owner/repo" → normalized host, the way the API compares it */
+export function sourceHost(url: string): string | null {
+  try {
+    const host = new URL(url.includes("://") ? url : `https://${url}`).hostname.toLowerCase().replace(/\.$/, "");
+    return ({ "www.github.com": "github.com", "www.gitlab.com": "gitlab.com", "hf.co": "huggingface.co" } as Record<string, string>)[host] ?? host;
+  } catch {
+    return null;
+  }
+}
 
 export type RepoDetail = Repo & { empty: boolean; branches: string[]; tags: string[]; limits: { maxFileMb: number } };
 

@@ -71,6 +71,21 @@ class Settings(BaseSettings):
     import_worker: bool = True
     # TESTS ONLY: allow http://127.0.0.1 sources. Refused at startup in production.
     import_allow_local: bool = False
+    # 32 random bytes, base64 (python -c "import secrets,base64;print(base64.b64encode(secrets.token_bytes(32)).decode())").
+    # Encrypts access tokens for private imports and connected accounts. Empty = both switched off.
+    import_secret_key: str = ""
+
+    # "Connect GitHub" (read-only GitHub App, not the sign-in OAuth app). Callback URL: APP_URL/connect/github/callback
+    github_app_client_id: str = ""
+    github_app_client_secret: str = ""
+    # The app's URL name, github.com/apps/<slug>: members choose its repositories there
+    github_app_slug: str = ""
+    # "Connect GitLab" for gitlab.com (scopes read_api read_repository). Callback URL: APP_URL/connect/gitlab/callback
+    gitlab_client_id: str = ""
+    gitlab_client_secret: str = ""
+    # Self-hosted GitLab servers members can connect, comma-separated "host=client_id:client_secret".
+    # These hosts are allowed for imports too (like IMPORT_EXTRA_HOSTS).
+    gitlab_self_hosted: str = ""
 
     # Sync job. HF_USERNAME is the default account(s) to import from (comma-separated
     # users/orgs) until an Owner saves sync settings in the admin panel.

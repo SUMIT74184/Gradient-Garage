@@ -1,5 +1,7 @@
+import Link from "next/link";
 import SectionHeader from "@/components/SectionHeader";
 import { formatCompact, formatScore, formatTask } from "@/lib/format";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { MLModel } from "@/lib/types";
 
 export default function FineTunedSection({
@@ -32,9 +34,10 @@ export default function FineTunedSection({
             const top = m.benchmarks?.[0];
             return (
               <li key={m.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(m)}
+                <Link
+                  href={itemHref("model", m.id)}
+                  prefetch={false}
+                  onClick={openInPlace(() => onSelect(m))}
                   className="grid w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center"
                 >
                   {/* Lineage: base -> fine-tune */}
@@ -75,7 +78,7 @@ export default function FineTunedSection({
                     )}
                     <span className="tabular-nums">↓ {formatCompact(m.downloads)}</span>
                   </div>
-                </button>
+                </Link>
               </li>
             );
           })}

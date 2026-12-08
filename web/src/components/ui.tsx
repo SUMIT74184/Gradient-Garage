@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMember } from "@/components/MemberProvider";
 import { useSections } from "@/components/SiteContentProvider";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Selection } from "@/lib/types";
 
 export type ItemType = Selection["type"];
@@ -165,25 +167,38 @@ export function DrawerSection({ title, children }: { title: string; children: Re
   );
 }
 
-/** A chip that jumps to another item inside the drawer. */
+/** A chip linking to another item's page; a plain click runs `onClick` instead (opens it in place). */
 export function RelatedChip({
   type,
+  id,
   label,
   onClick,
 }: {
   type: ItemType;
+  id: string;
   label: string;
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      href={itemHref(type, id)}
+      prefetch={false}
+      onClick={openInPlace(onClick)}
       className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs text-soft transition hover:border-brand/40 hover:text-brand-hover"
     >
       <TypeIcon type={type} className="size-3.5 shrink-0 text-brand" />
       <span className="truncate">{label}</span>
-    </button>
+    </Link>
+  );
+}
+
+/** Item page body: content on the left, facts and links in a sticky column on the right. */
+export function PageColumns({ main, side }: { main: ReactNode; side: ReactNode }) {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-8">{main}</div>
+      <aside className="min-w-0 space-y-8 lg:sticky lg:top-20 lg:self-start">{side}</aside>
+    </div>
   );
 }
 
@@ -231,7 +246,7 @@ export function FactList({ facts }: { facts: [string, string | undefined][] }) {
 
 /** Side drawer: overlay, sticky header, Escape to close, focus return, scroll lock. */
 /** Save / unsave the open item; asks visitors to sign in first. */
-function SaveButton({ type, id }: { type: ItemType; id: string }) {
+export function SaveButton({ type, id }: { type: ItemType; id: string }) {
   const { user, isSaved, toggleSaved } = useMember();
   const saved = isSaved(type, id);
   const [hint, setHint] = useState("");
@@ -239,7 +254,7 @@ function SaveButton({ type, id }: { type: ItemType; id: string }) {
   if (!user) {
     return (
       <a
-        href={`/login?next=${encodeURIComponent(`/?open=${type}:${id}`)}`}
+        href={`/login?next=${encodeURIComponent(itemHref(type, id))}`}
         className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted transition hover:text-fg"
         title="Sign in to save items"
       >
@@ -273,9 +288,12 @@ export function DrawerShell({
   scrollKey,
   itemId,
   hostedRepo,
+  pageHref,
   onClose,
   children,
 }: {
+  /** The item's own page, linked from the header as "Open page" */
+  pageHref?: string;
   /** `owner/name` of the repo on this site that holds the item's files */
   hostedRepo?: string;
   /** When this changes (another item opened in place), scroll back to the top */
@@ -337,6 +355,19 @@ export function DrawerShell({
             {subtitle && <p className="mt-1 truncate font-mono text-xs text-muted">{subtitle}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-2">
+          {pageHref && (
+            // A full load on purpose: the address bar already shows this URL while the drawer is open
+            <a
+              href={pageHref}
+              title="Open the full page"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs text-muted transition hover:border-brand/40 hover:text-fg"
+            >
+              Open page
+              <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+              </svg>
+            </a>
+          )}
           {itemId && <SaveButton type={type} id={itemId} />}
           <button
             ref={closeRef}
@@ -350,24 +381,29 @@ export function DrawerShell({
           </div>
         </header>
         <div className="space-y-8 px-6 py-6">
-          {hostedRepo && (
-            <a
-              href={`/${hostedRepo}`}
-              className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm transition hover:border-brand/60 hover:bg-brand/10"
-            >
-              <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-brand-hover" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
-              </svg>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium text-fg">Browse files</span>
-                <span className="block truncate font-mono text-xs text-muted">{hostedRepo}</span>
-              </span>
-              <span className="text-brand-hover" aria-hidden="true">→</span>
-            </a>
-          )}
+          {hostedRepo && <HostedRepoLink repo={hostedRepo} />}
           {children}
         </div>
       </aside>
     </div>
+  );
+}
+
+/** "Browse files" banner for an item whose files are hosted in a repo on this site. */
+export function HostedRepoLink({ repo }: { repo: string }) {
+  return (
+    <a
+      href={`/${repo}`}
+      className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm transition hover:border-brand/60 hover:bg-brand/10"
+    >
+      <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-brand-hover" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+      </svg>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-fg">Browse files</span>
+        <span className="block truncate font-mono text-xs text-muted">{repo}</span>
+      </span>
+      <span className="text-brand-hover" aria-hidden="true">→</span>
+    </a>
   );
 }

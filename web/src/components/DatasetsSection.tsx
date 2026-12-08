@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import SectionHeader from "@/components/SectionHeader";
 import { useSections } from "@/components/SiteContentProvider";
@@ -7,6 +8,7 @@ import StatusBadges from "@/components/StatusBadges";
 import { SECTIONS } from "@/config/sections";
 import { EmptyState, Pill } from "@/components/ui";
 import { formatCompact, formatTask } from "@/lib/format";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Dataset, MLModel, Modality, Selection } from "@/lib/types";
 
 /** Small modality glyph shown in each row */
@@ -103,9 +105,10 @@ export default function DatasetsSection({
               const trained = usedBy(d);
               return (
                 <li key={d.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect({ type: "dataset", item: d })}
+                  <Link
+                    href={itemHref("dataset", d.id)}
+                    prefetch={false}
+                    onClick={openInPlace(() => onSelect({ type: "dataset", item: d }))}
                     className="group grid w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center"
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -137,7 +140,7 @@ export default function DatasetsSection({
                         <span className="text-gold-400">↓</span> {formatCompact(d.downloads)}
                       </span>
                     </div>
-                  </button>
+                  </Link>
                 </li>
               );
             })}

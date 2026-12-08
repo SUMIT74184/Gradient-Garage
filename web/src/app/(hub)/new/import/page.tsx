@@ -5,7 +5,7 @@ import { ImportForm } from "@/components/repos/ImportForm";
 import { NewRepoTabs } from "@/components/repos/NewRepoTabs";
 import { UsernameForm } from "@/components/repos/NewRepoForm";
 import { adminApi, requireUser } from "@/lib/auth";
-import type { ImportJob } from "@/lib/repos-shared";
+import type { Connections, ImportJob } from "@/lib/repos-shared";
 
 export const metadata: Metadata = { title: "Import a repository", robots: { index: false } };
 
@@ -18,8 +18,16 @@ export default async function ImportPage({ searchParams }: PageProps<"/new/impor
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 39);
-  const recent = user.emailVerified && user.username ? (await adminApi<{ items: ImportJob[] }>("/imports", { cache: "no-store" })).items : [];
+  const ready = user.emailVerified && !!user.username;
+  const [recent, connections] = ready
+    ? await Promise.all([
+        adminApi<{ items: ImportJob[] }>("/imports", { cache: "no-store" }).then((r) => r.items),
+        adminApi<Connections>("/connections", { cache: "no-store" }),
+      ])
+    : [[], { enabled: false, privateTokens: false, providers: [] } satisfies Connections];
   const running = recent.find((j) => j.status === "queued" || j.status === "running");
+  const connected = typeof sp.connected === "string" ? connections.providers.find((p) => p.provider === sp.connected && p.connection) : undefined;
+  const connectError = typeof sp.connectError === "string" ? sp.connectError.slice(0, 300) : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
@@ -30,6 +38,17 @@ export default async function ImportPage({ searchParams }: PageProps<"/new/impor
           <p className="mt-2 text-sm text-muted">Bring a repository from GitHub, GitLab or Hugging Face, with its full history.</p>
         </div>
       </header>
+
+      {connected && (
+        <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+          {connected.label} is connected as <span className="font-mono">{connected.connection?.login}</span>. Pick a repository below.
+        </p>
+      )}
+      {connectError && (
+        <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+          {connectError}
+        </p>
+      )}
 
       {!user.emailVerified ? (
         <Card title="Confirm your email first">
@@ -52,7 +71,7 @@ export default async function ImportPage({ searchParams }: PageProps<"/new/impor
           </Link>
         </Card>
       ) : (
-        <ImportForm owner={user.username} initialUrl={initialUrl} />
+        <ImportForm owner={user.username!} initialUrl={initialUrl} connections={connections} isOwner={user.role === "owner"} />
       )}
     </div>
   );

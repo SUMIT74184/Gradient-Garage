@@ -33,8 +33,8 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import SessionLocal
 from app.errors import AppError, Conflict, Forbidden, Invalid, NotFound
-from app.models import ACTIVE_IMPORT, ImportStatus, RepoImport, RepoKind, Repository, User, Visibility
-from app.services import git
+from app.models import ACTIVE_IMPORT, ImportStatus, ProviderConnection, RepoImport, RepoKind, Repository, User, Visibility
+from app.services import git, secretbox
 from app.services import repos as repos_svc
 from app.services.auth import TooManyAttempts, now
 from app.services.history import audit
@@ -47,6 +47,9 @@ PROVIDER_LABEL = {"github": "GitHub", "gitlab": "GitLab", "huggingface": "Huggin
 # One path segment of an owner, group or repo name. "." / ".." are refused separately.
 SEG_RE = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,99}$")
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
+# The user name git sends with an access token (HTTP Basic); only the token matters to each provider
+TOKEN_USER = {"github": "x-access-token", "gitlab": "oauth2", "huggingface": "user", "git": "oauth2"}
+TOKEN_RE = re.compile(r"^[\x21-\x7e]{8,500}$")
 
 # Historic commit-metadata quirks that plenty of real repos have: warn instead of refusing.
 # Everything security-relevant (.gitmodules, .git / .. paths, NULs, bad trees) stays an error.
@@ -93,9 +96,37 @@ class Source:
     def label(self) -> str:
         return PROVIDER_LABEL[self.provider]
 
+    @property
+    def origin(self) -> str:
+        return self.clone_url[: self.clone_url.index("/", len("https://"))]
+
+
+@dataclass(frozen=True)
+class Auth:
+    """An access token for a private source. Never put in a URL, a command line or a log."""
+
+    token: str
+    kind: str  # token (pasted) | connection
+
+    def __repr__(self) -> str:  # keep it out of tracebacks and logs
+        return f"Auth(kind={self.kind!r}, token=***)"
+
+
+def gitlab_self_hosted() -> dict[str, tuple[str, str]]:
+    """GITLAB_SELF_HOSTED: {host: (client_id, client_secret)}."""
+    out: dict[str, tuple[str, str]] = {}
+    for entry in get_settings().gitlab_self_hosted.split(","):
+        host, _, cred = entry.strip().partition("=")
+        cid, _, secret = cred.partition(":")
+        host = host.strip().lower().rstrip(".")
+        if host and cid.strip() and secret.strip():
+            out[host] = (cid.strip(), secret.strip())
+    return out
+
 
 def extra_hosts() -> set[str]:
-    return {h.strip().lower().rstrip(".") for h in get_settings().import_extra_hosts.split(",") if h.strip()}
+    hosts = {h.strip().lower().rstrip(".") for h in get_settings().import_extra_hosts.split(",") if h.strip()}
+    return hosts | set(gitlab_self_hosted())
 
 
 def allowed_hosts_text() -> str:
@@ -149,7 +180,7 @@ def parse_source(raw: str) -> Source:
     if "%" in u.path or "\\" in u.path:
         raise Invalid("that doesn't look like a repository address", errors=[{"loc": ["url"], "msg": "Unexpected characters"}])
     segs = [p for p in u.path.split("/") if p]
-    provider = "git" if local else PROVIDER_HOSTS.get(host, "git")
+    provider = "git" if local else PROVIDER_HOSTS.get(host) or ("gitlab" if host in gitlab_self_hosted() else "git")
     kind = RepoKind.code
 
     if provider == "github":
@@ -262,20 +293,25 @@ def scrub(text: str, secrets: tuple[str, ...] = ()) -> str:
     for s in secrets:
         if s:
             text = text.replace(s, "***")
-            for v in (base64.b64encode(s.encode()).decode(), base64.b64encode(f"x-access-token:{s}".encode()).decode(),
-                      base64.b64encode(f"oauth2:{s}".encode()).decode()):
-                text = text.replace(v, "***")
+            for v in (s, *(f"{u}:{s}" for u in set(TOKEN_USER.values()))):
+                text = text.replace(base64.b64encode(v.encode()).decode(), "***")
     text = _URL_USERINFO.sub(r"\1", text)
     return _AUTH_HEADER.sub("Authorization: ***", text)
 
 
-def friendly(stderr: str, src: Source) -> str:
+def friendly(stderr: str, src: Source, auth: Auth | None = None) -> str:
     """Turn git's stderr into a sentence for the member."""
-    s = scrub(stderr)
+    s = scrub(stderr, (auth.token,) if auth else ())
     low = s.lower()
     if any(k in low for k in ("could not read username", "authentication failed", "repository not found", "returned error: 401",
                               "returned error: 403", "returned error: 404", "not found")):
-        return f"Repository not found on {src.label}, or it's private. Check the address. (Importing private repositories is coming soon.)"
+        if auth and auth.kind == "connection":
+            return (f"Your connected {src.label} account can't read this repository. On GitHub, add it to the repositories "
+                    "Gradient Garage may read; on GitLab you need at least Reporter access.")
+        if auth:
+            return f"The token doesn't give read access to this repository on {src.label}, or it has expired. Check the address and the token."
+        return (f"Repository not found on {src.label}, or it's private. Check the address. For a private repository, "
+                "connect your account or add a read-only access token.")
     if any(k in low for k in ("returned error: 301", "returned error: 302", "returned error: 307", "returned error: 308", "redirect")):
         return "The server sent the request somewhere else (the repository may have been renamed or moved). Paste its current address."
     if "could not resolve host" in low:
@@ -291,6 +327,45 @@ def friendly(stderr: str, src: Source) -> str:
     return f"git couldn't fetch the repository: {lines[-1][:300] if lines else 'unknown error'}"
 
 
+def auth_env(src: Source, auth: Auth | None) -> dict[str, str] | None:
+    """The token as an HTTP header, given to git through environment variables (not `-c`, which `ps` shows)
+    and only for this source's server."""
+    if auth is None:
+        return None
+    basic = base64.b64encode(f"{TOKEN_USER[src.provider]}:{auth.token}".encode()).decode()
+    return {
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": f"http.{src.origin}/.extraHeader",
+        "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}",
+    }
+
+
+def check_token(token: str | None) -> str | None:
+    token = (token or "").strip()
+    if not token:
+        return None
+    if not TOKEN_RE.match(token):
+        raise Invalid("that doesn't look like an access token", errors=[{"loc": ["token"], "msg": "Paste the token without spaces"}])
+    if not secretbox.enabled():
+        raise secretbox.SecretsOff("private imports are switched off on this server (no IMPORT_SECRET_KEY)")
+    return token
+
+
+def resolve_auth(db: Session, user: User, src: Source, token: str | None, use_connection: bool) -> Auth | None:
+    """A pasted token wins; otherwise the member's connected account for this server, when asked for."""
+    token = check_token(token)
+    if token:
+        return Auth(token, "token")
+    if not use_connection:
+        return None
+    from app.services import connections  # avoids an import cycle
+
+    conn = db.scalar(select(ProviderConnection).where(ProviderConnection.user_id == user.id, ProviderConnection.host == src.host))
+    if conn is None:
+        raise Invalid(f"connect your {src.label} account first", errors=[{"loc": ["connection"], "msg": "Not connected"}])
+    return Auth(connections.access_token(db, conn), "connection")
+
+
 # ---------- preflight ----------
 
 
@@ -301,15 +376,15 @@ class RemoteInfo:
     tags: int
 
 
-def ls_remote(src: Source, pin_ip: str | None) -> RemoteInfo:
+def ls_remote(src: Source, pin_ip: str | None, auth: Auth | None = None) -> RemoteInfo:
     cmd = ["git", *net_config(src, pin_ip), "ls-remote", "--symref", "--end-of-options", src.clone_url,
            "HEAD", "refs/heads/*", "refs/tags/*"]
     try:
-        p = subprocess.run(cmd, capture_output=True, env=git._env(), timeout=PREFLIGHT_TIMEOUT)
+        p = subprocess.run(cmd, capture_output=True, env=git._env(auth_env(src, auth)), timeout=PREFLIGHT_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise ImportFailed(f"{src.host} didn't answer in time. Try again later.") from None
     if p.returncode != 0:
-        raise ImportFailed(friendly(p.stderr.decode(errors="replace"), src))
+        raise ImportFailed(friendly(p.stderr.decode(errors="replace"), src, auth))
     if len(p.stdout) > 16 * 1024 * 1024:
         raise ImportFailed("this repository has too many branches and tags to import")
     head, branches, tags = None, [], 0
@@ -347,13 +422,18 @@ def _api_get(url: str, headers: dict[str, str] | None = None, params: dict | Non
     return r.status_code, data if isinstance(data, dict) else None
 
 
-def provider_meta(src: Source) -> dict:
+def provider_meta(src: Source, auth: Auth | None = None) -> dict:
     """Best-effort facts from the provider's API: description, private, size, default branch.
     Never required: git itself decides whether the repo can be read."""
     meta: dict = {}
+    if src.local:
+        return {"description": "", "default_branch": None}
+    bearer = {"Authorization": f"Bearer {auth.token}"} if auth else None
     if src.provider == "github":
         token = get_settings().github_token
-        status, data = _api_get(f"https://api.github.com/repos/{src.path}", {"Authorization": f"Bearer {token}"} if token else None)
+        if not bearer and token:
+            bearer = {"Authorization": f"Bearer {token}"}
+        status, data = _api_get(f"https://api.github.com/repos/{src.path}", bearer)
         if status in (301, 302, 307, 308):
             raise ImportFailed("this repository was renamed or moved on GitHub. Paste its current address.")
         if status == 200 and data:
@@ -361,14 +441,17 @@ def provider_meta(src: Source) -> dict:
                     "size_bytes": int(data["size"]) * 1024 if isinstance(data.get("size"), int) else None,
                     "default_branch": data.get("default_branch"), "name": data.get("name")}
     elif src.provider == "gitlab":
-        status, data = _api_get(f"https://gitlab.com/api/v4/projects/{quote(src.path, safe='')}")
+        status, data = _api_get(f"https://{src.host}/api/v4/projects/{quote(src.path, safe='')}", bearer)
         if status == 200 and data:
             meta = {"description": data.get("description"), "private": data.get("visibility") not in (None, "public"),
                     "default_branch": data.get("default_branch"), "name": data.get("path")}
+            stats = data.get("statistics")
+            if isinstance(stats, dict) and isinstance(stats.get("repository_size"), int):
+                meta["size_bytes"] = stats["repository_size"]
     elif src.provider == "huggingface":
         kind = src.path.split("/", 1)[0] if src.path.startswith(("datasets/", "spaces/")) else "models"
         repo_id = src.path.split("/", 1)[1] if kind != "models" else src.path
-        status, data = _api_get(f"https://huggingface.co/api/{kind}/{repo_id}")
+        status, data = _api_get(f"https://huggingface.co/api/{kind}/{repo_id}", bearer)
         if status in (301, 302, 307, 308):
             raise ImportFailed("this repository was renamed or moved on Hugging Face. Paste its current address.")
         if status == 200 and data:
@@ -424,14 +507,15 @@ def _preview_rate(user: User) -> None:
         q.append(t)
 
 
-def preview(user: User, url: str) -> dict:
+def preview(db: Session, user: User, url: str, token: str | None = None, use_connection: bool = False) -> dict:
     check_member(user)
     _preview_rate(user)
     src = parse_source(url)
+    auth = resolve_auth(db, user, src, token, use_connection)
     pin = resolve_public(src)
-    meta = provider_meta(src)
+    meta = provider_meta(src, auth)
     check_size(meta.get("size_bytes"))
-    remote = ls_remote(src, pin)
+    remote = ls_remote(src, pin, auth)
     name = _suggest_name(meta["name"]) if isinstance(meta.get("name"), str) else src.name
     return {
         "provider": src.provider,
@@ -448,6 +532,7 @@ def preview(user: User, url: str) -> dict:
         "tags": remote.tags,
         "empty": not remote.branches,
         "maxMb": get_settings().import_max_mb,
+        "auth": auth.kind if auth else None,
     }
 
 
@@ -471,6 +556,7 @@ def job_out(job: RepoImport, db: Session | None = None) -> dict:
         "name": job.target_name,
         "kind": job.kind.value,
         "visibility": job.visibility.value,
+        "auth": job.auth or None,
         "bytesReceived": job.bytes_received,
         "maxBytes": max_bytes(),
         "error": job.error or None,
@@ -483,10 +569,11 @@ def job_out(job: RepoImport, db: Session | None = None) -> dict:
 
 
 def create_job(db: Session, user: User, *, url: str, name: str, kind: RepoKind, visibility: Visibility, description: str,
-               confirm_rights: bool) -> RepoImport:
+               confirm_rights: bool, token: str | None = None, use_connection: bool = False) -> RepoImport:
     check_member(user)
     src = parse_source(url)
     name = repos_svc.check_repo_name(name)
+    auth = resolve_auth(db, user, src, token, use_connection)
     s = get_settings()
     if visibility is Visibility.public and not confirm_rights:
         raise Invalid("confirm you have the right to publish this code", errors=[{"loc": ["confirmRights"], "msg": "Required for public repositories"}])
@@ -501,10 +588,13 @@ def create_job(db: Session, user: User, *, url: str, name: str, kind: RepoKind, 
     since = now() - timedelta(hours=24)
     if (db.scalar(select(func.count()).where(RepoImport.user_id == user.id, RepoImport.created_at > since)) or 0) >= s.import_daily_limit:
         raise TooManyAttempts(f"you can start {s.import_daily_limit} imports per day; try again tomorrow")
+    job_id = uuid.uuid4()
     job = RepoImport(
-        user_id=user.id, provider=src.provider, source_url=src.web_url, clone_url=src.clone_url, source_name=src.path,
+        id=job_id, user_id=user.id, provider=src.provider, source_url=src.web_url, clone_url=src.clone_url, source_name=src.path,
         target_name=name, kind=kind, visibility=visibility, description=description.strip()[:2000],
-        status=ImportStatus.queued, phase="", warnings=[],
+        status=ImportStatus.queued, phase="", warnings=[], auth=auth.kind if auth else "",
+        # Bound to this job: the ciphertext is useless in any other row
+        token_enc=secretbox.encrypt(auth.token, f"job:{job_id}") if auth else None,
     )
     db.add(job)
     db.flush()
@@ -618,7 +708,7 @@ def _kill(proc: subprocess.Popen) -> None:
     proc.wait()
 
 
-def _fetch(job_id: uuid.UUID, src: Source, pin: str | None, work: Path) -> None:
+def _fetch(job_id: uuid.UUID, src: Source, pin: str | None, work: Path, auth: Auth | None = None) -> None:
     s = get_settings()
     cmd = ["git", *net_config(src, pin), f"--git-dir={work}", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
            "--no-recurse-submodules", "--end-of-options", src.clone_url, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"]
@@ -626,7 +716,8 @@ def _fetch(job_id: uuid.UUID, src: Source, pin: str | None, work: Path) -> None:
     deadline = time.monotonic() + s.import_timeout_minutes * 60
     last_beat = 0.0
     with tempfile.TemporaryFile() as err:
-        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, env=git._env(), start_new_session=True)
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, env=git._env(auth_env(src, auth)),
+                                start_new_session=True)
         try:
             while proc.poll() is None:
                 time.sleep(0.25)
@@ -647,7 +738,7 @@ def _fetch(job_id: uuid.UUID, src: Source, pin: str | None, work: Path) -> None:
                 _kill(proc)
         if proc.returncode != 0:
             err.seek(0)
-            raise ImportFailed(friendly(err.read(64 * 1024).decode(errors="replace"), src))
+            raise ImportFailed(friendly(err.read(64 * 1024).decode(errors="replace"), src, auth))
 
 
 def _big_files(work: Path) -> list[str]:
@@ -759,21 +850,27 @@ def run_job(job_id: uuid.UUID) -> None:
         job = db.get(RepoImport, job_id)
         if job is None or job.status is not ImportStatus.running:
             return
-        clone_url, web_url = job.clone_url, job.source_url
+        clone_url, web_url, token_enc, auth_kind = job.clone_url, job.source_url, job.token_enc, job.auth
     work = work_dir(job_id)
+    auth: Auth | None = None
     try:
         src = parse_source(web_url)
         if src.clone_url != clone_url:
             raise ImportFailed("the source address is no longer allowed")
+        if token_enc:
+            try:
+                auth = Auth(secretbox.decrypt(token_enc, f"job:{job_id}"), auth_kind or "token")
+            except (ValueError, secretbox.SecretsOff):
+                raise ImportFailed("the access token for this import can't be read any more; start the import again") from None
         pin = resolve_public(src)
-        meta = provider_meta(src)
+        meta = provider_meta(src, auth)
         check_size(meta.get("size_bytes"))
-        remote = ls_remote(src, pin)
+        remote = ls_remote(src, pin, auth)
         if _beat(job_id, 0, "fetching") is not ImportStatus.running:
             raise _Canceled()
         _rm_work(work)
         git.init(work, git.check_branch(remote.head) if remote.head else "main")
-        _fetch(job_id, src, pin, work)
+        _fetch(job_id, src, pin, work, auth)
         branch, warnings = _check(job_id, work, remote, meta)
         if _beat(job_id, git.size_bytes(work), "finishing") is not ImportStatus.running:
             raise _Canceled()
@@ -783,7 +880,8 @@ def run_job(job_id: uuid.UUID) -> None:
         _rm_work(work)
     except (ImportFailed, Invalid) as e:
         _rm_work(work)
-        _fail(job_id, e.message[:1].upper() + e.message[1:])
+        msg = scrub(e.message, (auth.token,) if auth else ())
+        _fail(job_id, msg[:1].upper() + msg[1:])
     except Exception:
         log.exception("import %s failed", job_id)
         _rm_work(work)

@@ -37,10 +37,14 @@ def test_username_rules():
     a = member("a@example.com")
     assert a.put(f"{API}/auth/me/username", json={"username": "Alice"}).json()["username"] == "alice"
     assert a.put(f"{API}/auth/me/username", json={"username": "explore"}).status_code == 422
+    # Site sections live at /<name>, so they can't be usernames
+    for taken_by_site in ("checkpoints", "playground", "corpus", "toolkit", "compare"):
+        assert a.put(f"{API}/auth/me/username", json={"username": taken_by_site}).status_code == 422
     assert a.put(f"{API}/auth/me/username", json={"username": "-bad"}).status_code == 422
     assert a.put(f"{API}/auth/me/username", json={"username": "a--b"}).status_code == 422
     b = member("b@example.com")
-    assert b.put(f"{API}/auth/me/username", json={"username": "ALICE"}).status_code == 409
+    r = b.put(f"{API}/auth/me/username", json={"username": "ALICE"})
+    assert r.status_code == 409 and r.json()["detail"] == "that username is taken"
     # Can't rename once you own repos (it would break clone URLs)
     create(a)
     assert a.put(f"{API}/auth/me/username", json={"username": "alice2"}).status_code == 409
@@ -413,3 +417,24 @@ def test_bearer_basic_parsing():
     assert _token_from("Bearer gg_xyz") == "gg_xyz"
     assert _token_from("Basic !!!") is None
     assert _token_from(None) is None
+
+
+def test_username_race_is_a_conflict(monkeypatch):
+    """Two people claiming one name at once: the unique index rejects the second, as a 409, not a 500."""
+    from app.services import repos as svc
+
+    member("race-a@example.com", username="racer")
+    b = member("race-b@example.com")
+    original = svc.set_username
+
+    # As if b's request passed the "already taken" check before a's commit landed
+    def unchecked(db, user, name):
+        user.username = svc.check_username(name)
+        return user
+
+    monkeypatch.setattr(svc, "set_username", unchecked)
+    r = b.put(f"{API}/auth/me/username", json={"username": "racer"})
+    assert r.status_code == 409 and r.json()["detail"] == "that username is taken", r.text
+    # The failed commit was rolled back, so b can still pick a free name
+    monkeypatch.setattr(svc, "set_username", original)
+    assert b.put(f"{API}/auth/me/username", json={"username": "racer-two"}).status_code == 200

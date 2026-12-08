@@ -24,7 +24,7 @@ from app.models import (
     Tag,
     User,
 )
-from app.schemas.content import FIELDS_BY_TYPE, CommonFields
+from app.schemas.content import FIELDS_BY_TYPE, CommonFields, TrainingReport
 from app.services.history import audit, record_revision
 from app.services.serialize import diff, snapshot
 from app.services.taxonomy import resolve_labels, resolve_tags
@@ -153,6 +153,13 @@ def _apply(db: Session, item: ContentItem, values: dict[str, Any], keys: set[str
             item.labels = resolve_labels(db, value)
         elif key == "benchmarks":
             item.benchmarks = [Benchmark(**b, position=i) for i, b in enumerate(value)]  # type: ignore[attr-defined]
+        elif key == "training":
+            # Stored as the public camelCase JSON, so it's served as-is
+            item.training = (  # type: ignore[attr-defined]
+                None
+                if value is None
+                else TrainingReport.model_validate(value).model_dump(mode="json", by_alias=True, exclude_none=True)
+            )
         elif key == "cover_media_id":
             if value is not None and db.get(Media, value) is None:
                 raise Invalid("cover image not found", errors=[{"loc": ["coverMediaId"], "msg": "Image not found"}])

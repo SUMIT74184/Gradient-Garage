@@ -1,27 +1,19 @@
-/** Benchmark bars that grow and gently breathe. */
-export default function BenchBars({
-  items,
-  className = "",
-}: {
-  items: { label: string; value: number }[];
-  className?: string;
-}) {
-  const max = Math.max(...items.map((i) => i.value), 1);
+/** Ranked MMLU scores share a 0–100 scale. */
+export default function BenchBars({ items }: { items: { label: string; value: number }[] }) {
   return (
-    <div className={`flex h-40 items-end gap-3 ${className}`} aria-hidden="true">
-      {items.map((it, i) => (
-        <div key={it.label} className="flex flex-1 flex-col items-center gap-2">
-          <span className="font-mono text-[11px] tabular-nums text-gold-300">{it.value.toFixed(1)}</span>
-          <div
-            className="w-full origin-bottom rounded-t-md bg-gradient-to-t from-gold-600 via-brand to-gold-300"
-            style={{
-              height: `${(it.value / max) * 100}px`,
-              animation: `bar-grow 1.2s ${i * 0.12}s cubic-bezier(.2,.7,.2,1) both`,
-            }}
-          />
-          <span className="max-w-full truncate font-mono text-[10px] text-muted">{it.label}</span>
-        </div>
-      ))}
-    </div>
+    <figure className="mx-auto w-full max-w-lg">
+      <figcaption className="mb-4 font-mono text-xs font-medium tracking-wide text-muted">MMLU</figcaption>
+      <ol className="space-y-3">
+        {items.map((item, i) => (
+          <li key={item.label} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5 text-sm">
+            <span className="min-w-0 wrap-anywhere text-soft">{item.label}</span>
+            <span className="font-mono tabular-nums text-fg">{item.value.toFixed(1)}</span>
+            <span aria-hidden="true" className="col-span-full h-1.5 overflow-hidden rounded-full bg-surface-2">
+              <span className={`block h-full rounded-full ${i === 0 ? "bg-brand" : "bg-brand/55"}`} style={{ width: `${Math.min(100, Math.max(0, item.value))}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </figure>
   );
 }

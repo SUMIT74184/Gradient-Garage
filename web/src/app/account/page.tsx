@@ -6,8 +6,10 @@ import AccountSettings from "@/components/admin/AccountSettings";
 import AppearanceSettings from "@/components/AppearanceSettings";
 import DeleteAccount from "@/components/DeleteAccount";
 import UsernameForm from "@/components/profile/UsernameForm";
+import { ConnectedAccounts } from "@/components/repos/ConnectedAccounts";
 import { TokensManager } from "@/components/repos/TokensManager";
 import type { AccessToken } from "@/lib/repos";
+import type { Connections } from "@/lib/repos-shared";
 import Footer from "@/components/Footer";
 import { MemberProvider } from "@/components/MemberProvider";
 import Navbar from "@/components/Navbar";
@@ -20,10 +22,13 @@ export const metadata: Metadata = { title: `Your account · ${site.name}`, robot
 
 async function Account({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const [user, sp] = await Promise.all([requireUser(), searchParams]);
-  const [library, tokens] = await Promise.all([
+  const [library, tokens, connections] = await Promise.all([
     adminApi<{ saved: LibraryEntry[]; recent: LibraryEntry[] }>("/auth/me/library"),
     adminApi<AccessToken[]>("/auth/me/tokens"),
+    adminApi<Connections>("/connections", { cache: "no-store" }),
   ]);
+  const justConnected = typeof sp.connected === "string" ? connections.providers.find((p) => p.provider === sp.connected && p.connection) : undefined;
+  const connectError = typeof sp.connectError === "string" ? sp.connectError.slice(0, 300) : null;
   return (
     <div className="space-y-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -50,6 +55,26 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
       <section id="tokens" className="scroll-mt-20 space-y-3">
         <h2 className="display text-2xl text-fg">Git access</h2>
         <TokensManager initial={tokens} hasUsername={!!user.username} />
+      </section>
+      <section id="connections" className="scroll-mt-20 space-y-3">
+        <div>
+          <h2 className="display text-2xl text-fg">Connected accounts</h2>
+          <p className="mt-1 text-sm text-muted">Connect GitHub or GitLab to import your repositories, private ones included.</p>
+        </div>
+        {justConnected && (
+          <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+            {justConnected.label} is connected.{" "}
+            <Link href="/new/import" className="underline">
+              Import a repository
+            </Link>
+          </p>
+        )}
+        {connectError && (
+          <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+            {connectError}
+          </p>
+        )}
+        <ConnectedAccounts data={connections} verified={user.emailVerified} isOwner={user.role === "owner"} />
       </section>
       <SavedAndRecent saved={library.saved} recent={library.recent} />
       <section id="appearance" className="scroll-mt-20 space-y-3">

@@ -192,6 +192,10 @@ class Model(ContentItem):
     likes: Mapped[int] = mapped_column(Integer, default=0)
     capabilities: Mapped[list[str]] = mapped_column(StrList, default=list)
     usage: Mapped[str | None] = mapped_column(Text)
+    # How it was trained: curves, hyperparameters, hardware, cost (shape: schemas.content.TrainingReport)
+    training: Mapped[dict | None] = mapped_column(JSONB)
+    # Hugging Face repo with GGUF weights, for the Ollama / llama.cpp snippets
+    gguf: Mapped[str | None] = mapped_column(String(200))
 
     benchmarks: Mapped[list["Benchmark"]] = relationship(
         back_populates="model",
@@ -211,6 +215,11 @@ class Benchmark(Base):
     unit: Mapped[str | None] = mapped_column(String(20))
     lower_is_better: Mapped[bool] = mapped_column(Boolean, default=False)
     position: Mapped[int] = mapped_column(Integer, default=0)
+    # How the score was produced, so anyone can reproduce it
+    command: Mapped[str | None] = mapped_column(Text)
+    evaluated_at: Mapped[date | None] = mapped_column(Date)
+    commit: Mapped[str | None] = mapped_column(String(64))
+    outputs_url: Mapped[str | None] = mapped_column(Text)
 
     model: Mapped[Model] = relationship(back_populates="benchmarks")
 

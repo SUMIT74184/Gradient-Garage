@@ -26,13 +26,13 @@ export const localLibraries: Library[] = [
     features: ["Keypoint smoothing", "Joint angles", "Rep segmentation", "Form rules DSL"],
     usage: `from posekit import Tracker, rules
 
-tracker = Tracker("your-username/ex-posture")
+tracker = Tracker("sumit74184/ex-posture")
 for frame in tracker.stream("squat.mp4"):
     if rules.knees_over_toes(frame.pose):
         print(frame.t, "knees too far forward")`,
-    usedBy: ["your-username/ex-posture"],
+    usedBy: ["sumit74184/ex-posture"],
     updatedAt: "2026-10-20",
-    links: { github: "https://github.com/your-username/posekit" },
+    links: { github: "https://github.com/sumit74184/posekit" },
   },
   {
     id: "evalkit",
@@ -46,17 +46,17 @@ for frame in tracker.stream("squat.mp4"):
     license: "mit",
     tags: ["evaluation", "benchmarks", "cli"],
     features: ["MMLU / HellaSwag / ARC", "Vision Top-1 & F1", "WER for speech", "JSON + Markdown reports"],
-    usage: `evalkit run your-username/nova-1.1b-instruct --suite mmlu,hellaswag,arc-c
+    usage: `evalkit run sumit74184/nova-1.1b-instruct --suite mmlu,hellaswag,arc-c
 evalkit export --format gradient-garage > benchmarks.json`,
     usedBy: [
-      "your-username/nova-1.1b",
-      "your-username/nova-1.1b-instruct",
-      "your-username/nova-coder-1.1b",
-      "your-username/vit-small-plants",
-      "your-username/whisper-small-hi",
+      "sumit74184/nova-1.1b",
+      "sumit74184/nova-1.1b-instruct",
+      "sumit74184/nova-coder-1.1b",
+      "sumit74184/vit-small-plants",
+      "sumit74184/whisper-small-hi",
     ],
     updatedAt: "2026-10-05",
-    links: { github: "https://github.com/your-username/evalkit" },
+    links: { github: "https://github.com/sumit74184/evalkit" },
   },
   {
     id: "crowdflow",
@@ -70,21 +70,21 @@ evalkit export --format gradient-garage > benchmarks.json`,
     license: "apache-2.0",
     tags: ["computer-vision", "tracking", "crowd"],
     features: ["Zone counting", "Density heatmaps", "Flow vectors", "Alert webhooks"],
-    usedBy: ["your-username/airport-ops"],
+    usedBy: ["sumit74184/airport-ops"],
     updatedAt: "2026-09-12",
-    links: { github: "https://github.com/your-username/crowdflow" },
+    links: { github: "https://github.com/sumit74184/crowdflow" },
   },
   {
     id: "gradient-garage",
     name: "Gradient Garage",
     description: "This site: an open-source hub for your models, libraries, datasets and demos.",
     language: "TypeScript",
-    install: "npx degit your-username/gradient-garage my-hub",
+    install: "npx degit sumit74184/gradient-garage my-hub",
     stars: 21,
     license: "mit",
     tags: ["nextjs", "dashboard"],
     features: ["Hugging Face sync", "Leaderboard", "⌘K search"],
     updatedAt: "2026-11-11",
-    links: { github: "https://github.com/your-username/gradient-garage" },
+    links: { github: "https://github.com/sumit74184/gradient-garage" },
   },
 ];

@@ -17,6 +17,10 @@ router = APIRouter(prefix="/imports", tags=["imports"])
 
 class PreviewIn(CamelModel):
     url: Annotated[str, Field(min_length=1, max_length=500)]
+    # A read-only access token for a private source. Checked by the importer, never stored by a preview
+    token: Annotated[str, Field(max_length=1000)] = ""
+    # Use the member's connected GitHub / GitLab account for this server
+    use_connection: bool = False
 
 
 class ImportIn(CamelModel):
@@ -27,6 +31,8 @@ class ImportIn(CamelModel):
     description: Annotated[str, Field(max_length=2000)] = ""
     # "I have the right to publish this code here" (needed for public repos)
     confirm_rights: bool = False
+    token: Annotated[str, Field(max_length=1000)] = ""
+    use_connection: bool = False
 
 
 def _no_store(response: Response) -> None:
@@ -34,17 +40,20 @@ def _no_store(response: Response) -> None:
 
 
 @router.post("/preview")
-def preview(user: Actor, payload: PreviewIn, response: Response) -> dict:
+def preview(db: Db, user: Actor, payload: PreviewIn, response: Response) -> dict:
     """Looks the repository up without copying anything: name, size, branches, default branch."""
     _no_store(response)
-    return importer.preview(user, payload.url)
+    out = importer.preview(db, user, payload.url, payload.token, payload.use_connection)
+    db.commit()  # a connected account's token may have been refreshed
+    return out
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def start(db: Db, user: Actor, payload: ImportIn, response: Response) -> dict:
     _no_store(response)
     job = importer.create_job(db, user, url=payload.url, name=payload.name, kind=payload.kind, visibility=payload.visibility,
-                              description=payload.description, confirm_rights=payload.confirm_rights)
+                              description=payload.description, confirm_rights=payload.confirm_rights,
+                              token=payload.token, use_connection=payload.use_connection)
     db.commit()
     importer.wake()
     return importer.job_out(job, db)

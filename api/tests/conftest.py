@@ -14,6 +14,10 @@ os.environ["SMTP_HOST"] = ""
 # Imports: tests run jobs directly (no worker thread) and read from the local test git server
 os.environ["IMPORT_WORKER"] = "false"
 os.environ["IMPORT_ALLOW_LOCAL"] = "true"
+# Private imports + connected accounts: a fixed test key; provider apps are switched on per test
+os.environ["IMPORT_SECRET_KEY"] = "dGVzdC1rZXktdGhhdC1pcy0zMi1ieXRlcy1sb25nISE="
+for _k in ("GITHUB_APP_CLIENT_ID", "GITHUB_APP_CLIENT_SECRET", "GITHUB_APP_SLUG", "GITLAB_CLIENT_ID", "GITLAB_CLIENT_SECRET", "GITLAB_SELF_HOSTED"):
+    os.environ[_k] = ""
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

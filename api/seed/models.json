@@ -1,8 +1,8 @@
 [
   {
-    "id": "your-username/nutrino",
+    "id": "sumit74184/nutrino",
     "name": "Nutrino",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Food nutrition model: give it a meal photo, a recipe, a menu item or a label and it estimates calories, energy, sodium, sugar, carbs and fats.",
     "task": "image-text-to-text",
     "kind": "base",
@@ -26,17 +26,17 @@
     "likes": 0,
     "updatedAt": "2026-10-27",
     "datasets": [
-      "your-username/meal-nutrition"
+      "sumit74184/meal-nutrition"
     ],
     "links": {
-      "huggingface": "https://huggingface.co/your-username/nutrino"
+      "huggingface": "https://huggingface.co/sumit74184/nutrino"
     },
     "source": "local"
   },
   {
-    "id": "your-username/ex-posture",
+    "id": "sumit74184/ex-posture",
     "name": "Ex",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Gym posture model: tracks body keypoints through each rep, checks form against the exercise and flags posture mistakes in real time.",
     "task": "keypoint-detection",
     "kind": "base",
@@ -56,19 +56,19 @@
     "downloads": 0,
     "likes": 0,
     "updatedAt": "2026-10-27",
-    "usage": "from huggingface_hub import snapshot_download\n\npath = snapshot_download(\"your-username/ex-posture\")\nprint(\"Model files in\", path)",
+    "usage": "from huggingface_hub import snapshot_download\n\npath = snapshot_download(\"sumit74184/ex-posture\")\nprint(\"Model files in\", path)",
     "datasets": [
-      "your-username/gym-form-reps"
+      "sumit74184/gym-form-reps"
     ],
     "links": {
-      "huggingface": "https://huggingface.co/your-username/ex-posture"
+      "huggingface": "https://huggingface.co/sumit74184/ex-posture"
     },
     "source": "local"
   },
   {
-    "id": "your-username/airport-ops",
+    "id": "sumit74184/airport-ops",
     "name": "Airport Ops",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Operations intelligence for airports: tracks aircraft and ground movements, hangar usage and passenger crowd density to support logistics and crowd management.",
     "task": "object-detection",
     "kind": "base",
@@ -90,17 +90,17 @@
     "likes": 0,
     "updatedAt": "2026-10-27",
     "datasets": [
-      "your-username/apron-detections"
+      "sumit74184/apron-detections"
     ],
     "links": {
-      "huggingface": "https://huggingface.co/your-username/airport-ops"
+      "huggingface": "https://huggingface.co/sumit74184/airport-ops"
     },
     "source": "local"
   },
   {
-    "id": "your-username/aegis-ai-guard-1.1b",
+    "id": "sumit74184/aegis-ai-guard-1.1b",
     "name": "Aegis AI Guard",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Safety guard fine-tuned from a 1.1B model served with Ollama. Detects toxic messages and silently removes them before they reach users.",
     "task": "text-classification",
     "kind": "fine-tuned",
@@ -123,14 +123,14 @@
     "likes": 0,
     "updatedAt": "2026-10-27",
     "links": {
-      "huggingface": "https://huggingface.co/your-username/aegis-ai-guard-1.1b"
+      "huggingface": "https://huggingface.co/sumit74184/aegis-ai-guard-1.1b"
     },
     "source": "local"
   },
   {
-    "id": "your-username/nova-1.1b",
+    "id": "sumit74184/nova-1.1b",
     "name": "Nova 1.1B",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Compact decoder-only language model pretrained on 300B tokens of filtered web, code and books.",
     "task": "text-generation",
     "kind": "base",
@@ -149,33 +149,429 @@
       {
         "name": "MMLU",
         "score": 38.4,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b --suite mmlu --shots 5",
+        "evaluatedAt": "2026-09-12",
+        "commit": "4be71d0",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b"
       },
       {
         "name": "HellaSwag",
         "score": 61.2,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b --suite hellaswag --shots 10",
+        "evaluatedAt": "2026-09-12",
+        "commit": "4be71d0",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b"
       },
       {
         "name": "ARC-C",
         "score": 35.9,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b --suite arc-c --shots 25",
+        "evaluatedAt": "2026-09-12",
+        "commit": "4be71d0",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b"
       }
     ],
+    "gguf": "sumit74184/nova-1.1b-GGUF",
+    "training": {
+      "summary": "Pretrained from scratch on 300B tokens of filtered web text, code and books with a Llama-style architecture.",
+      "method": "Pretraining",
+      "framework": "torchtitan · PyTorch 2.5",
+      "hardware": "32× H100 80GB",
+      "gpuHours": 9200,
+      "wallClockHours": 288,
+      "costUsd": 23000,
+      "trainedAt": "2026-09-01",
+      "hyperparameters": {
+        "learning_rate": "4e-4",
+        "lr_scheduler": "cosine",
+        "warmup_steps": 2000,
+        "global_batch_tokens": "2M",
+        "seq_len": 2048,
+        "optimizer": "AdamW (β2 = 0.95)",
+        "weight_decay": 0.1,
+        "precision": "bf16"
+      },
+      "dataMix": [
+        {
+          "name": "Filtered web (FineWeb-Edu)",
+          "share": 62
+        },
+        {
+          "name": "Code (The Stack v2, permissive)",
+          "share": 23
+        },
+        {
+          "name": "Books and papers",
+          "share": 15
+        }
+      ],
+      "curves": [
+        {
+          "title": "Training loss",
+          "xLabel": "tokens (B)",
+          "series": [
+            {
+              "label": "train",
+              "points": [
+                [
+                  0,
+                  10.8
+                ],
+                [
+                  4,
+                  10.209
+                ],
+                [
+                  8,
+                  9.571
+                ],
+                [
+                  11,
+                  9.077
+                ],
+                [
+                  15,
+                  8.627
+                ],
+                [
+                  19,
+                  8.103
+                ],
+                [
+                  23,
+                  7.748
+                ],
+                [
+                  26,
+                  7.284
+                ],
+                [
+                  30,
+                  7.008
+                ],
+                [
+                  34,
+                  6.601
+                ],
+                [
+                  38,
+                  6.337
+                ],
+                [
+                  41,
+                  5.969
+                ],
+                [
+                  45,
+                  5.724
+                ],
+                [
+                  49,
+                  5.515
+                ],
+                [
+                  53,
+                  5.268
+                ],
+                [
+                  56,
+                  5.012
+                ],
+                [
+                  60,
+                  4.837
+                ],
+                [
+                  64,
+                  4.679
+                ],
+                [
+                  68,
+                  4.491
+                ],
+                [
+                  71,
+                  4.332
+                ],
+                [
+                  75,
+                  4.149
+                ],
+                [
+                  79,
+                  4.081
+                ],
+                [
+                  83,
+                  3.963
+                ],
+                [
+                  86,
+                  3.788
+                ],
+                [
+                  90,
+                  3.696
+                ],
+                [
+                  94,
+                  3.603
+                ],
+                [
+                  98,
+                  3.477
+                ],
+                [
+                  101,
+                  3.421
+                ],
+                [
+                  105,
+                  3.333
+                ],
+                [
+                  109,
+                  3.251
+                ],
+                [
+                  113,
+                  3.167
+                ],
+                [
+                  116,
+                  3.171
+                ],
+                [
+                  120,
+                  3.086
+                ],
+                [
+                  124,
+                  3.014
+                ],
+                [
+                  128,
+                  2.949
+                ],
+                [
+                  131,
+                  2.899
+                ],
+                [
+                  135,
+                  2.893
+                ],
+                [
+                  139,
+                  2.773
+                ],
+                [
+                  143,
+                  2.746
+                ],
+                [
+                  146,
+                  2.749
+                ],
+                [
+                  150,
+                  2.735
+                ],
+                [
+                  154,
+                  2.65
+                ],
+                [
+                  158,
+                  2.656
+                ],
+                [
+                  161,
+                  2.583
+                ],
+                [
+                  165,
+                  2.606
+                ],
+                [
+                  169,
+                  2.553
+                ],
+                [
+                  173,
+                  2.576
+                ],
+                [
+                  176,
+                  2.49
+                ],
+                [
+                  180,
+                  2.495
+                ],
+                [
+                  184,
+                  2.458
+                ],
+                [
+                  188,
+                  2.464
+                ],
+                [
+                  191,
+                  2.48
+                ],
+                [
+                  195,
+                  2.469
+                ],
+                [
+                  199,
+                  2.489
+                ],
+                [
+                  203,
+                  2.42
+                ],
+                [
+                  206,
+                  2.378
+                ],
+                [
+                  210,
+                  2.386
+                ],
+                [
+                  214,
+                  2.401
+                ],
+                [
+                  218,
+                  2.43
+                ],
+                [
+                  221,
+                  2.369
+                ],
+                [
+                  225,
+                  2.349
+                ],
+                [
+                  229,
+                  2.365
+                ],
+                [
+                  233,
+                  2.403
+                ],
+                [
+                  236,
+                  2.375
+                ],
+                [
+                  240,
+                  2.364
+                ],
+                [
+                  244,
+                  2.311
+                ],
+                [
+                  248,
+                  2.354
+                ],
+                [
+                  251,
+                  2.358
+                ],
+                [
+                  255,
+                  2.389
+                ],
+                [
+                  259,
+                  2.303
+                ],
+                [
+                  263,
+                  2.361
+                ],
+                [
+                  266,
+                  2.377
+                ],
+                [
+                  270,
+                  2.299
+                ],
+                [
+                  274,
+                  2.295
+                ],
+                [
+                  278,
+                  2.35
+                ],
+                [
+                  281,
+                  2.297
+                ],
+                [
+                  285,
+                  2.293
+                ],
+                [
+                  289,
+                  2.313
+                ],
+                [
+                  293,
+                  2.31
+                ],
+                [
+                  296,
+                  2.337
+                ],
+                [
+                  300,
+                  2.31
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "result": "worked",
+          "text": "Deduplicating near-identical web pages before tokenizing gave a 0.04 lower final loss for the same token budget."
+        },
+        {
+          "result": "failed",
+          "text": "A 6e-4 peak learning rate diverged twice around 40B tokens; 4e-4 with a longer warmup was stable."
+        }
+      ],
+      "command": "torchrun --nnodes 4 --nproc_per_node 8 train.py --config configs/nova-1.1b.toml",
+      "logsUrl": "https://wandb.ai/sumit74184/nova-pretrain"
+    },
     "links": {
-      "huggingface": "https://huggingface.co/your-username/nova-1.1b",
-      "github": "https://github.com/your-username/nova"
+      "huggingface": "https://huggingface.co/sumit74184/nova-1.1b",
+      "github": "https://github.com/sumit74184/nova"
     },
     "source": "local"
   },
   {
-    "id": "your-username/nova-1.1b-instruct",
+    "id": "sumit74184/nova-1.1b-instruct",
     "name": "Nova 1.1B Instruct",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Instruction-tuned Nova with SFT on curated chat data followed by DPO for helpfulness.",
     "task": "text-generation",
     "kind": "fine-tuned",
-    "baseModel": "your-username/nova-1.1b",
+    "baseModel": "sumit74184/nova-1.1b",
     "datasets": [
       "HuggingFaceH4/ultrachat_200k",
       "HuggingFaceH4/ultrafeedback_binarized"
@@ -195,37 +591,544 @@
       {
         "name": "MMLU",
         "score": 41.7,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b-instruct --suite mmlu --shots 5",
+        "evaluatedAt": "2026-10-01",
+        "commit": "9c1e4fa",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b-instruct"
       },
       {
         "name": "HellaSwag",
         "score": 63,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b-instruct --suite hellaswag --shots 10",
+        "evaluatedAt": "2026-10-01",
+        "commit": "9c1e4fa",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b-instruct"
       },
       {
         "name": "ARC-C",
         "score": 39.4,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/nova-1.1b-instruct --suite arc-c --shots 25",
+        "evaluatedAt": "2026-10-01",
+        "commit": "9c1e4fa",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/nova-1.1b-instruct"
       },
       {
         "name": "MT-Bench",
         "score": 5.8
       }
     ],
+    "gguf": "sumit74184/nova-1.1b-instruct-GGUF",
+    "training": {
+      "summary": "Two stages on top of Nova 1.1B: supervised fine-tuning on UltraChat, then DPO on UltraFeedback preference pairs.",
+      "method": "SFT → DPO",
+      "framework": "transformers 4.46 · TRL 0.12",
+      "hardware": "4× A100 80GB",
+      "gpuHours": 46,
+      "wallClockHours": 11.5,
+      "costUsd": 74,
+      "trainedAt": "2026-09-28",
+      "hyperparameters": {
+        "sft.learning_rate": "2e-5",
+        "sft.epochs": 3,
+        "sft.global_batch_size": 128,
+        "sft.max_seq_len": 2048,
+        "sft.packing": true,
+        "dpo.beta": 0.1,
+        "dpo.learning_rate": "5e-7",
+        "dpo.epochs": 1,
+        "optimizer": "AdamW",
+        "lr_scheduler": "cosine",
+        "warmup_ratio": 0.1,
+        "precision": "bf16"
+      },
+      "dataMix": [
+        {
+          "name": "HuggingFaceH4/ultrachat_200k",
+          "share": 78,
+          "note": "SFT"
+        },
+        {
+          "name": "HuggingFaceH4/ultrafeedback_binarized",
+          "share": 22,
+          "note": "DPO pairs"
+        }
+      ],
+      "curves": [
+        {
+          "title": "SFT loss",
+          "xLabel": "step",
+          "series": [
+            {
+              "label": "train",
+              "points": [
+                [
+                  0,
+                  1.92
+                ],
+                [
+                  75,
+                  1.868
+                ],
+                [
+                  150,
+                  1.806
+                ],
+                [
+                  225,
+                  1.755
+                ],
+                [
+                  300,
+                  1.722
+                ],
+                [
+                  375,
+                  1.658
+                ],
+                [
+                  450,
+                  1.615
+                ],
+                [
+                  525,
+                  1.621
+                ],
+                [
+                  600,
+                  1.551
+                ],
+                [
+                  675,
+                  1.53
+                ],
+                [
+                  750,
+                  1.529
+                ],
+                [
+                  825,
+                  1.461
+                ],
+                [
+                  900,
+                  1.45
+                ],
+                [
+                  975,
+                  1.447
+                ],
+                [
+                  1050,
+                  1.421
+                ],
+                [
+                  1125,
+                  1.367
+                ],
+                [
+                  1200,
+                  1.361
+                ],
+                [
+                  1275,
+                  1.357
+                ],
+                [
+                  1350,
+                  1.313
+                ],
+                [
+                  1425,
+                  1.323
+                ],
+                [
+                  1500,
+                  1.279
+                ],
+                [
+                  1575,
+                  1.29
+                ],
+                [
+                  1650,
+                  1.256
+                ],
+                [
+                  1725,
+                  1.262
+                ],
+                [
+                  1800,
+                  1.259
+                ],
+                [
+                  1875,
+                  1.227
+                ],
+                [
+                  1950,
+                  1.221
+                ],
+                [
+                  2025,
+                  1.198
+                ],
+                [
+                  2100,
+                  1.214
+                ],
+                [
+                  2175,
+                  1.193
+                ],
+                [
+                  2250,
+                  1.159
+                ],
+                [
+                  2325,
+                  1.181
+                ],
+                [
+                  2400,
+                  1.151
+                ],
+                [
+                  2475,
+                  1.148
+                ],
+                [
+                  2550,
+                  1.161
+                ],
+                [
+                  2625,
+                  1.123
+                ],
+                [
+                  2700,
+                  1.142
+                ],
+                [
+                  2775,
+                  1.117
+                ],
+                [
+                  2850,
+                  1.137
+                ],
+                [
+                  2925,
+                  1.114
+                ],
+                [
+                  3000,
+                  1.149
+                ],
+                [
+                  3075,
+                  1.115
+                ],
+                [
+                  3150,
+                  1.136
+                ],
+                [
+                  3225,
+                  1.097
+                ],
+                [
+                  3300,
+                  1.102
+                ],
+                [
+                  3375,
+                  1.096
+                ],
+                [
+                  3450,
+                  1.088
+                ],
+                [
+                  3525,
+                  1.096
+                ],
+                [
+                  3600,
+                  1.117
+                ],
+                [
+                  3675,
+                  1.118
+                ],
+                [
+                  3750,
+                  1.083
+                ],
+                [
+                  3825,
+                  1.113
+                ],
+                [
+                  3900,
+                  1.097
+                ],
+                [
+                  3975,
+                  1.109
+                ],
+                [
+                  4050,
+                  1.074
+                ],
+                [
+                  4125,
+                  1.103
+                ],
+                [
+                  4200,
+                  1.066
+                ],
+                [
+                  4275,
+                  1.083
+                ],
+                [
+                  4350,
+                  1.087
+                ],
+                [
+                  4425,
+                  1.081
+                ],
+                [
+                  4500,
+                  1.08
+                ]
+              ]
+            },
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  1.88
+                ],
+                [
+                  300,
+                  1.71
+                ],
+                [
+                  600,
+                  1.579
+                ],
+                [
+                  900,
+                  1.487
+                ],
+                [
+                  1200,
+                  1.399
+                ],
+                [
+                  1500,
+                  1.352
+                ],
+                [
+                  1800,
+                  1.296
+                ],
+                [
+                  2100,
+                  1.269
+                ],
+                [
+                  2400,
+                  1.239
+                ],
+                [
+                  2700,
+                  1.222
+                ],
+                [
+                  3000,
+                  1.211
+                ],
+                [
+                  3300,
+                  1.198
+                ],
+                [
+                  3600,
+                  1.193
+                ],
+                [
+                  3900,
+                  1.179
+                ],
+                [
+                  4200,
+                  1.177
+                ],
+                [
+                  4500,
+                  1.17
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "DPO reward accuracy",
+          "xLabel": "step",
+          "lowerIsBetter": false,
+          "series": [
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  0.5
+                ],
+                [
+                  50,
+                  0.524
+                ],
+                [
+                  100,
+                  0.557
+                ],
+                [
+                  150,
+                  0.574
+                ],
+                [
+                  200,
+                  0.586
+                ],
+                [
+                  250,
+                  0.604
+                ],
+                [
+                  300,
+                  0.626
+                ],
+                [
+                  350,
+                  0.639
+                ],
+                [
+                  400,
+                  0.64
+                ],
+                [
+                  450,
+                  0.651
+                ],
+                [
+                  500,
+                  0.662
+                ],
+                [
+                  550,
+                  0.677
+                ],
+                [
+                  600,
+                  0.676
+                ],
+                [
+                  650,
+                  0.684
+                ],
+                [
+                  700,
+                  0.693
+                ],
+                [
+                  750,
+                  0.696
+                ],
+                [
+                  800,
+                  0.698
+                ],
+                [
+                  850,
+                  0.71
+                ],
+                [
+                  900,
+                  0.708
+                ],
+                [
+                  950,
+                  0.706
+                ],
+                [
+                  1000,
+                  0.716
+                ],
+                [
+                  1050,
+                  0.714
+                ],
+                [
+                  1100,
+                  0.711
+                ],
+                [
+                  1150,
+                  0.715
+                ],
+                [
+                  1200,
+                  0.72
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "result": "worked",
+          "text": "Packing sequences to 2,048 tokens cut SFT time by about 35% with no change in eval loss."
+        },
+        {
+          "result": "failed",
+          "text": "DPO with β = 0.5 over-optimised: MT-Bench fell from 5.6 to 4.9 and answers got long and repetitive."
+        },
+        {
+          "result": "worked",
+          "text": "β = 0.1 with a 5e-7 learning rate kept MMLU within 0.3 points of the SFT checkpoint."
+        },
+        {
+          "result": "note",
+          "text": "MT-Bench is judged by GPT-4, so it isn't part of the reproducible evalkit suite."
+        }
+      ],
+      "command": "accelerate launch --num_processes 4 train_sft.py --config configs/nova-instruct-sft.yaml\naccelerate launch --num_processes 4 train_dpo.py --config configs/nova-instruct-dpo.yaml",
+      "logsUrl": "https://wandb.ai/sumit74184/nova-instruct"
+    },
     "links": {
-      "huggingface": "https://huggingface.co/your-username/nova-1.1b-instruct",
-      "demo": "https://huggingface.co/spaces/your-username/nova-chat"
+      "huggingface": "https://huggingface.co/sumit74184/nova-1.1b-instruct",
+      "demo": "https://huggingface.co/spaces/sumit74184/nova-chat"
     },
     "source": "local"
   },
   {
-    "id": "your-username/nova-coder-1.1b",
+    "id": "sumit74184/nova-coder-1.1b",
     "name": "Nova Coder 1.1B",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Nova fine-tuned with LoRA on permissively licensed Python and TypeScript.",
     "task": "text-generation",
     "kind": "fine-tuned",
-    "baseModel": "your-username/nova-1.1b",
+    "baseModel": "sumit74184/nova-1.1b",
     "datasets": [
       "bigcode/the-stack-smol"
     ],
@@ -257,14 +1160,14 @@
       }
     ],
     "links": {
-      "huggingface": "https://huggingface.co/your-username/nova-coder-1.1b"
+      "huggingface": "https://huggingface.co/sumit74184/nova-coder-1.1b"
     },
     "source": "local"
   },
   {
-    "id": "your-username/vit-small-plants",
+    "id": "sumit74184/vit-small-plants",
     "name": "ViT-S Plant Disease",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "ViT-Small fine-tuned to classify 38 plant leaf diseases from field photos.",
     "task": "image-classification",
     "kind": "fine-tuned",
@@ -286,23 +1189,354 @@
       {
         "name": "Top-1 Acc",
         "score": 97.6,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/vit-small-plants --suite top1 --dataset plant-village --split test",
+        "evaluatedAt": "2026-07-29",
+        "commit": "e02a913",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/vit-small-plants"
       },
       {
         "name": "F1 (macro)",
         "score": 96.9,
-        "unit": "%"
+        "unit": "%",
+        "command": "evalkit run sumit74184/vit-small-plants --suite f1 --dataset plant-village --split test",
+        "evaluatedAt": "2026-07-29",
+        "commit": "e02a913",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/vit-small-plants"
       }
     ],
+    "training": {
+      "summary": "Full fine-tune on PlantVillage leaf photos (38 classes) with RandAugment, on a free Colab GPU.",
+      "method": "Full fine-tune",
+      "framework": "transformers 4.46 · timm 1.0",
+      "hardware": "1× T4 16GB (Colab)",
+      "gpuHours": 3.5,
+      "wallClockHours": 3.5,
+      "costUsd": 0,
+      "trainedAt": "2026-07-28",
+      "hyperparameters": {
+        "learning_rate": "3e-4",
+        "epochs": 10,
+        "batch_size": 64,
+        "image_size": 224,
+        "augmentation": "RandAugment (n=2, m=9)",
+        "label_smoothing": 0.1,
+        "precision": "fp16"
+      },
+      "dataMix": [
+        {
+          "name": "plant-village (train)",
+          "share": 80
+        },
+        {
+          "name": "plant-village (validation)",
+          "share": 20,
+          "note": "early stopping"
+        }
+      ],
+      "curves": [
+        {
+          "title": "Loss",
+          "xLabel": "epoch",
+          "series": [
+            {
+              "label": "train",
+              "points": [
+                [
+                  0,
+                  2.9
+                ],
+                [
+                  0,
+                  2.657
+                ],
+                [
+                  1,
+                  2.39
+                ],
+                [
+                  1,
+                  2.2
+                ],
+                [
+                  1,
+                  1.947
+                ],
+                [
+                  1,
+                  1.76
+                ],
+                [
+                  2,
+                  1.588
+                ],
+                [
+                  2,
+                  1.464
+                ],
+                [
+                  2,
+                  1.305
+                ],
+                [
+                  2,
+                  1.227
+                ],
+                [
+                  3,
+                  1.09
+                ],
+                [
+                  3,
+                  1.052
+                ],
+                [
+                  3,
+                  0.903
+                ],
+                [
+                  3,
+                  0.838
+                ],
+                [
+                  4,
+                  0.764
+                ],
+                [
+                  4,
+                  0.721
+                ],
+                [
+                  4,
+                  0.642
+                ],
+                [
+                  4,
+                  0.627
+                ],
+                [
+                  5,
+                  0.546
+                ],
+                [
+                  5,
+                  0.458
+                ],
+                [
+                  5,
+                  0.413
+                ],
+                [
+                  5,
+                  0.421
+                ],
+                [
+                  6,
+                  0.346
+                ],
+                [
+                  6,
+                  0.344
+                ],
+                [
+                  6,
+                  0.295
+                ],
+                [
+                  6,
+                  0.279
+                ],
+                [
+                  7,
+                  0.243
+                ],
+                [
+                  7,
+                  0.278
+                ],
+                [
+                  7,
+                  0.219
+                ],
+                [
+                  7,
+                  0.249
+                ],
+                [
+                  8,
+                  0.172
+                ],
+                [
+                  8,
+                  0.188
+                ],
+                [
+                  8,
+                  0.197
+                ],
+                [
+                  8,
+                  0.21
+                ],
+                [
+                  9,
+                  0.14
+                ],
+                [
+                  9,
+                  0.154
+                ],
+                [
+                  9,
+                  0.117
+                ],
+                [
+                  9,
+                  0.111
+                ],
+                [
+                  10,
+                  0.111
+                ],
+                [
+                  10,
+                  0.152
+                ],
+                [
+                  10,
+                  0.12
+                ]
+              ]
+            },
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  2.6
+                ],
+                [
+                  1,
+                  1.793
+                ],
+                [
+                  2,
+                  1.235
+                ],
+                [
+                  3,
+                  0.872
+                ],
+                [
+                  4,
+                  0.639
+                ],
+                [
+                  5,
+                  0.46
+                ],
+                [
+                  6,
+                  0.328
+                ],
+                [
+                  7,
+                  0.278
+                ],
+                [
+                  8,
+                  0.22
+                ],
+                [
+                  9,
+                  0.174
+                ],
+                [
+                  10,
+                  0.16
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Eval accuracy (%)",
+          "xLabel": "epoch",
+          "lowerIsBetter": false,
+          "series": [
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  61
+                ],
+                [
+                  1,
+                  73.294
+                ],
+                [
+                  2,
+                  81.579
+                ],
+                [
+                  3,
+                  86.776
+                ],
+                [
+                  4,
+                  90.703
+                ],
+                [
+                  5,
+                  93.553
+                ],
+                [
+                  6,
+                  94.639
+                ],
+                [
+                  7,
+                  95.691
+                ],
+                [
+                  8,
+                  97.036
+                ],
+                [
+                  9,
+                  97.287
+                ],
+                [
+                  10,
+                  97.6
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "result": "worked",
+          "text": "Photos from the field were the weak spot; RandAugment closed most of that gap (+2.1 points on field images)."
+        },
+        {
+          "result": "failed",
+          "text": "Freezing the backbone and training only the head topped out at 91% accuracy."
+        }
+      ],
+      "command": "python train.py --model vit_small_patch16_224 --dataset plant-village --epochs 10 --lr 3e-4"
+    },
     "links": {
-      "huggingface": "https://huggingface.co/your-username/vit-small-plants"
+      "huggingface": "https://huggingface.co/sumit74184/vit-small-plants"
     },
     "source": "local"
   },
   {
-    "id": "your-username/whisper-small-hi",
+    "id": "sumit74184/whisper-small-hi",
     "name": "Whisper Small Hindi",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Whisper Small fine-tuned for Hindi speech recognition on Common Voice.",
     "task": "automatic-speech-recognition",
     "kind": "fine-tuned",
@@ -325,18 +1559,422 @@
         "name": "WER",
         "score": 18.2,
         "unit": "%",
-        "lowerIsBetter": true
+        "lowerIsBetter": true,
+        "command": "evalkit run sumit74184/whisper-small-hi --suite wer --dataset mozilla-foundation/common_voice_17_0 --config hi --split test",
+        "evaluatedAt": "2026-10-10",
+        "commit": "71c0b3e",
+        "outputsUrl": "https://huggingface.co/datasets/sumit74184/evals/tree/main/whisper-small-hi"
       }
     ],
+    "training": {
+      "summary": "Fine-tuned openai/whisper-small on the Hindi split of Common Voice 17 and evaluated on its test set.",
+      "method": "Full fine-tune",
+      "framework": "transformers 4.46",
+      "hardware": "1× RTX 4090 24GB",
+      "gpuHours": 9,
+      "wallClockHours": 9,
+      "costUsd": 4,
+      "trainedAt": "2026-10-09",
+      "hyperparameters": {
+        "learning_rate": "1e-5",
+        "max_steps": 5000,
+        "warmup_steps": 500,
+        "batch_size": 32,
+        "gradient_checkpointing": true,
+        "precision": "fp16"
+      },
+      "dataMix": [
+        {
+          "name": "common_voice_17_0 · hi (train)",
+          "share": 82
+        },
+        {
+          "name": "common_voice_17_0 · hi (validation)",
+          "share": 18
+        }
+      ],
+      "curves": [
+        {
+          "title": "Loss",
+          "xLabel": "step",
+          "series": [
+            {
+              "label": "train",
+              "points": [
+                [
+                  0,
+                  1.4
+                ],
+                [
+                  83,
+                  1.324
+                ],
+                [
+                  167,
+                  1.256
+                ],
+                [
+                  250,
+                  1.213
+                ],
+                [
+                  333,
+                  1.069
+                ],
+                [
+                  417,
+                  1.073
+                ],
+                [
+                  500,
+                  1.017
+                ],
+                [
+                  583,
+                  0.98
+                ],
+                [
+                  667,
+                  0.904
+                ],
+                [
+                  750,
+                  0.843
+                ],
+                [
+                  833,
+                  0.831
+                ],
+                [
+                  917,
+                  0.816
+                ],
+                [
+                  1000,
+                  0.723
+                ],
+                [
+                  1083,
+                  0.691
+                ],
+                [
+                  1167,
+                  0.657
+                ],
+                [
+                  1250,
+                  0.588
+                ],
+                [
+                  1333,
+                  0.59
+                ],
+                [
+                  1417,
+                  0.548
+                ],
+                [
+                  1500,
+                  0.548
+                ],
+                [
+                  1583,
+                  0.565
+                ],
+                [
+                  1667,
+                  0.484
+                ],
+                [
+                  1750,
+                  0.493
+                ],
+                [
+                  1833,
+                  0.438
+                ],
+                [
+                  1917,
+                  0.466
+                ],
+                [
+                  2000,
+                  0.41
+                ],
+                [
+                  2083,
+                  0.4
+                ],
+                [
+                  2167,
+                  0.364
+                ],
+                [
+                  2250,
+                  0.422
+                ],
+                [
+                  2333,
+                  0.356
+                ],
+                [
+                  2417,
+                  0.382
+                ],
+                [
+                  2500,
+                  0.354
+                ],
+                [
+                  2583,
+                  0.304
+                ],
+                [
+                  2667,
+                  0.368
+                ],
+                [
+                  2750,
+                  0.318
+                ],
+                [
+                  2833,
+                  0.343
+                ],
+                [
+                  2917,
+                  0.343
+                ],
+                [
+                  3000,
+                  0.3
+                ],
+                [
+                  3083,
+                  0.269
+                ],
+                [
+                  3167,
+                  0.324
+                ],
+                [
+                  3250,
+                  0.235
+                ],
+                [
+                  3333,
+                  0.29
+                ],
+                [
+                  3417,
+                  0.295
+                ],
+                [
+                  3500,
+                  0.249
+                ],
+                [
+                  3583,
+                  0.296
+                ],
+                [
+                  3667,
+                  0.247
+                ],
+                [
+                  3750,
+                  0.25
+                ],
+                [
+                  3833,
+                  0.248
+                ],
+                [
+                  3917,
+                  0.287
+                ],
+                [
+                  4000,
+                  0.217
+                ],
+                [
+                  4083,
+                  0.263
+                ],
+                [
+                  4167,
+                  0.272
+                ],
+                [
+                  4250,
+                  0.246
+                ],
+                [
+                  4333,
+                  0.256
+                ],
+                [
+                  4417,
+                  0.18
+                ],
+                [
+                  4500,
+                  0.268
+                ],
+                [
+                  4583,
+                  0.202
+                ],
+                [
+                  4667,
+                  0.239
+                ],
+                [
+                  4750,
+                  0.175
+                ],
+                [
+                  4833,
+                  0.213
+                ],
+                [
+                  4917,
+                  0.235
+                ],
+                [
+                  5000,
+                  0.21
+                ]
+              ]
+            },
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  1.1
+                ],
+                [
+                  500,
+                  0.828
+                ],
+                [
+                  1000,
+                  0.647
+                ],
+                [
+                  1500,
+                  0.516
+                ],
+                [
+                  2000,
+                  0.441
+                ],
+                [
+                  2500,
+                  0.394
+                ],
+                [
+                  3000,
+                  0.348
+                ],
+                [
+                  3500,
+                  0.332
+                ],
+                [
+                  4000,
+                  0.302
+                ],
+                [
+                  4500,
+                  0.295
+                ],
+                [
+                  5000,
+                  0.29
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Eval WER (%)",
+          "xLabel": "step",
+          "series": [
+            {
+              "label": "eval",
+              "points": [
+                [
+                  0,
+                  63
+                ],
+                [
+                  500,
+                  47.525
+                ],
+                [
+                  1000,
+                  37.76
+                ],
+                [
+                  1500,
+                  30.918
+                ],
+                [
+                  2000,
+                  26.647
+                ],
+                [
+                  2500,
+                  23.873
+                ],
+                [
+                  3000,
+                  21.718
+                ],
+                [
+                  3500,
+                  19.823
+                ],
+                [
+                  4000,
+                  19.325
+                ],
+                [
+                  4500,
+                  18.854
+                ],
+                [
+                  5000,
+                  18.2
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "result": "failed",
+          "text": "Scoring with Whisper's English text normaliser stripped Devanagari marks and inflated WER; the basic normaliser fixed it."
+        },
+        {
+          "result": "worked",
+          "text": "Adding the validation split to training after picking hyperparameters lowered test WER by 1.1 points."
+        }
+      ],
+      "command": "python run_speech_recognition_seq2seq.py --config configs/whisper-small-hi.yaml"
+    },
     "links": {
-      "huggingface": "https://huggingface.co/your-username/whisper-small-hi"
+      "huggingface": "https://huggingface.co/sumit74184/whisper-small-hi"
     },
     "source": "local"
   },
   {
-    "id": "your-username/minilm-embed-v2",
+    "id": "sumit74184/minilm-embed-v2",
     "name": "MiniLM Embed v2",
-    "author": "your-username",
+    "author": "sumit74184",
     "description": "Sentence embedding model for semantic search, distilled from a larger encoder.",
     "task": "sentence-similarity",
     "kind": "base",
@@ -363,7 +2001,7 @@
       }
     ],
     "links": {
-      "huggingface": "https://huggingface.co/your-username/minilm-embed-v2"
+      "huggingface": "https://huggingface.co/sumit74184/minilm-embed-v2"
     },
     "source": "local"
   }

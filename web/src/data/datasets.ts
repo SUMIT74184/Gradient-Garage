@@ -11,9 +11,9 @@ import type { Dataset } from "@/lib/types";
  */
 export const localDatasets: Dataset[] = [
   {
-    id: "your-username/meal-nutrition",
+    id: "sumit74184/meal-nutrition",
     name: "Meal Nutrition",
-    author: "your-username",
+    author: "sumit74184",
     description:
       "Meal photos paired with portion sizes and lab-checked nutrition facts: calories, sodium, sugar, carbs, fats and protein.",
     modality: "multimodal",
@@ -25,13 +25,13 @@ export const localDatasets: Dataset[] = [
     downloads: 0,
     likes: 0,
     updatedAt: "2026-10-18",
-    links: { huggingface: "https://huggingface.co/datasets/your-username/meal-nutrition" },
+    links: { huggingface: "https://huggingface.co/datasets/sumit74184/meal-nutrition" },
     source: "local",
   },
   {
-    id: "your-username/gym-form-reps",
+    id: "sumit74184/gym-form-reps",
     name: "Gym Form Reps",
-    author: "your-username",
+    author: "sumit74184",
     description:
       "Short clips of squats, deadlifts and push-ups with per-frame keypoints and good / bad form labels for each rep.",
     modality: "video",
@@ -44,13 +44,13 @@ export const localDatasets: Dataset[] = [
     likes: 0,
     updatedAt: "2026-10-09",
     notes: "All participants gave written consent. Faces are blurred before release.",
-    links: { huggingface: "https://huggingface.co/datasets/your-username/gym-form-reps" },
+    links: { huggingface: "https://huggingface.co/datasets/sumit74184/gym-form-reps" },
     source: "local",
   },
   {
-    id: "your-username/apron-detections",
+    id: "sumit74184/apron-detections",
     name: "Apron Detections",
-    author: "your-username",
+    author: "sumit74184",
     description:
       "Airport apron and terminal frames with boxes for aircraft, ground vehicles and people, plus crowd-density maps.",
     modality: "image",
@@ -63,7 +63,7 @@ export const localDatasets: Dataset[] = [
     likes: 0,
     updatedAt: "2026-09-28",
     notes: "People are only labelled as boxes; no identities. Collected from public webcams with permission.",
-    links: { huggingface: "https://huggingface.co/datasets/your-username/apron-detections" },
+    links: { huggingface: "https://huggingface.co/datasets/sumit74184/apron-detections" },
     source: "local",
   },
 ];

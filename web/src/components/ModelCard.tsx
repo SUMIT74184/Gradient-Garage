@@ -1,6 +1,8 @@
+import Link from "next/link";
 import ModelCover from "@/components/ModelCover";
 import StatusBadges from "@/components/StatusBadges";
 import { formatCompact, formatDate, formatTask } from "@/lib/format";
+import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { MLModel } from "@/lib/types";
 
 export function KindBadge({ kind }: { kind: MLModel["kind"] }) {
@@ -15,6 +17,7 @@ export function KindBadge({ kind }: { kind: MLModel["kind"] }) {
   );
 }
 
+/** Links to the model's page; with `onSelect`, a plain click opens it in place instead. */
 export default function ModelCard({
   model,
   hasDemo,
@@ -22,12 +25,13 @@ export default function ModelCard({
 }: {
   model: MLModel;
   hasDemo?: boolean;
-  onSelect: () => void;
+  onSelect?: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
+    <Link
+      href={itemHref("model", model.id)}
+      prefetch={false}
+      onClick={onSelect && openInPlace(onSelect)}
       className="group flex h-full flex-col rounded-xl border border-line bg-surface p-3.5 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
     >
       <div className="relative">
@@ -77,6 +81,6 @@ export default function ModelCard({
         </span>
         <span className="ml-auto">{formatDate(model.updatedAt)}</span>
       </div>
-    </button>
+    </Link>
   );
 }

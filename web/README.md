@@ -21,6 +21,17 @@ Models come from two places, merged by id:
 
 When a local entry has the same id as a Hugging Face model, downloads, likes and the updated date come live from Hugging Face, and everything else comes from the local file.
 
+## Checkpoint pages: training, evals, hardware, compare
+
+Every checkpoint has a page at `/checkpoints/<owner>/<name>` with tabs that appear when there's data for them:
+
+- **Training**: hardware, GPU hours, cost, loss curves, data mix, hyperparameters, what worked and what didn't. Paste a `training` report as JSON in the admin editor (the shape is `TrainingReport` in `src/lib/types.ts`; "Insert example" fills in a template).
+- **Evals**: each benchmark can carry the exact `command`, date, commit and a link to the raw outputs. Scores with a command are marked ✓ Reproducible across the site. Set them under Benchmarks → Provenance in the admin editor.
+- **Hardware**: memory needed at FP32 / FP16 / 8-bit / 4-bit and for full, LoRA and QLoRA fine-tuning, from `params` ("1.1B"). Ollama and llama.cpp commands appear when the model has a `gguf` repo.
+- **Try it**: runs the checkpoint on the visitor's input through Hugging Face Inference. Needs `HF_TOKEN` in `.env.local`; rate limited per visitor.
+
+`/compare?m=<id>&m=<id>` puts up to four checkpoints side by side.
+
 ## Structure
 
 - `src/components/GoldParticleWave.tsx`: canvas particle wave (DPR-aware, ResizeObserver, reduced-motion, pauses offscreen)

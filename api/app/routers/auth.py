@@ -1,9 +1,11 @@
 """Sign-in endpoints, called by the website's server (never directly by browsers)."""
 
-from typing import Annotated
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.deps import Actor, Db, Token, client_meta, is_internal
 from app.errors import Forbidden
@@ -13,6 +15,13 @@ from app.services import auth as svc
 from app.services import member as member_svc
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+# Profile picture presets served by the website (web/src/lib/avatars.ts). The animal PNGs are retired from
+# the picker but stay valid, so pictures chosen before keep working.
+AVATAR_PRESETS = {
+    f"/avatars/tech/{name}.svg"
+    for name in ("terminal", "braces", "git", "neural", "gpu", "robot", "devops", "pipeline", "shield", "hacker", "bug", "creator")
+} | {f"/avatars/avatar-{i}.png" for i in range(1, 11)}
 
 Password = Annotated[str, Field(min_length=1, max_length=1000)]
 
@@ -67,6 +76,74 @@ class BookmarkIn(ItemRef):
 
 class MeIn(CamelModel):
     name: Annotated[str, Field(max_length=200)]
+
+
+class SocialIn(CamelModel):
+    kind: Literal["x", "linkedin", "huggingface", "github", "mastodon", "other"]
+    url: Annotated[str, Field(min_length=1, max_length=1000)]
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str) -> str:
+        return profile_url(value)
+
+
+def profile_url(value: str) -> str:
+    value = value.strip()
+    parsed = urlsplit(value)
+    if value and (parsed.scheme not in ("http", "https") or not parsed.hostname):
+        raise ValueError("Enter a complete http or https URL")
+    return value
+
+
+class StatusIn(CamelModel):
+    emoji: Annotated[str, Field(max_length=16)] = ""
+    text: Annotated[str, Field(max_length=80)] = ""
+    busy: bool = False
+
+
+class ProfileIn(CamelModel):
+    avatar_url: Annotated[str, Field(max_length=1000)] | None = None
+    name: Annotated[str, Field(max_length=200)] | None = None
+    bio: Annotated[str, Field(max_length=160)] | None = None
+    pronouns: Annotated[str, Field(max_length=40)] | None = None
+    company: Annotated[str, Field(max_length=200)] | None = None
+    location: Annotated[str, Field(max_length=200)] | None = None
+    website: Annotated[str, Field(max_length=1000)] | None = None
+    public_email: Annotated[str, Field(max_length=320)] | None = None
+    timezone: Annotated[str, Field(max_length=100)] | None = None
+    socials: Annotated[list[SocialIn], Field(max_length=4)] | None = None
+    readme: Annotated[str, Field(max_length=20000)] | None = None
+    status: StatusIn | None = None
+
+    @field_validator("name", "bio", "socials")
+    @classmethod
+    def required_when_present(cls, value):
+        if value is None:
+            raise ValueError("This field cannot be null")
+        return value
+
+    @field_validator("avatar_url")
+    @classmethod
+    def validate_avatar(cls, value: str | None) -> str | None:
+        if value is None or value in AVATAR_PRESETS:
+            return value
+        return profile_url(value)
+
+    @field_validator("website")
+    @classmethod
+    def validate_website(cls, value: str | None) -> str | None:
+        return profile_url(value) if value else value
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str | None:
+        if value:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ValueError("Enter a valid time zone, such as Asia/Kolkata") from None
+        return value
 
 
 class PasswordChangeIn(CamelModel):
@@ -205,6 +282,18 @@ def update_me(db: Db, user: Actor, payload: MeIn) -> dict:
     user.name = payload.name.strip()
     db.commit()
     return svc.user_out(user)
+
+
+@router.patch("/me/profile")
+def update_profile(db: Db, user: Actor, payload: ProfileIn) -> dict:
+    changes = payload.model_dump(exclude_unset=True, by_alias=True)
+    if "name" in changes:
+        user.name = changes.pop("name").strip()
+    if "avatarUrl" in changes:
+        user.avatar_url = changes.pop("avatarUrl")
+    user.profile_data = {**(user.profile_data or {}), **changes}
+    db.commit()
+    return {"name": user.name, **user.profile_data}
 
 
 @router.post("/me/password", status_code=204)

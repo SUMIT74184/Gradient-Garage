@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
+import { useMember } from "@/components/MemberProvider";
 import { saveProfile } from "@/app/profile-actions";
 import { formatCompact, formatDate } from "@/lib/format";
 import type { ProfileEdit, SocialLink, UserProfile } from "@/lib/profile-types";
 import Avatar from "./Avatar";
+import { AVATARS } from "@/lib/avatars";
 import FollowButton from "./FollowButton";
 import { BuildingIcon, CalendarIcon, ClockIcon, LinkIcon, MailIcon, PeopleIcon, PinIcon, SocialIcon, shortUrl } from "./icons";
 
@@ -215,7 +217,9 @@ const guessKind = (url: string): SocialLink["kind"] =>
 const input = "w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-fg outline-none placeholder:text-muted/70 focus:border-brand/60";
 
 function EditProfile({ profile, sample, onDone }: { profile: UserProfile; sample: boolean; onDone: () => void }) {
+  const { updateProfile } = useMember();
   const [form, setForm] = useState<ProfileEdit>({
+    avatarUrl: profile.avatarUrl,
     name: profile.name,
     bio: profile.bio,
     pronouns: profile.pronouns ?? "",
@@ -243,8 +247,10 @@ function EditProfile({ profile, sample, onDone }: { profile: UserProfile; sample
     }
     start(async () => {
       const res = await saveProfile({ ...form, socials, status });
-      if (res.ok && res.partial) setError("Your name was saved. The other fields need profile support on the API, which isn't there yet.");
-      else if (res.ok) onDone();
+      if (res.ok) {
+        updateProfile(form.name.trim(), form.avatarUrl);
+        onDone();
+      }
       else setError(res.error === "signed-out" ? "You were signed out. Log in again to save." : res.error);
     });
   };
@@ -252,6 +258,20 @@ function EditProfile({ profile, sample, onDone }: { profile: UserProfile; sample
   const label = "mb-1 block text-xs font-medium text-soft";
   return (
     <form onSubmit={submit} className="mt-4 space-y-3">
+      <fieldset>
+        <legend className={label}>Profile picture</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {AVATARS.map(({ url, label: name }) => (
+            <label key={url} className="relative cursor-pointer" title={name}>
+              <input type="radio" name="avatar" value={url} checked={form.avatarUrl === url}
+                onChange={() => set("avatarUrl", url)} className="peer sr-only" aria-label={name} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- local avatar presets */}
+              <img src={url} alt="" className="aspect-square w-full rounded-full border-2 border-transparent object-cover transition hover:scale-105 peer-checked:border-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand" />
+            </label>
+          ))}
+        </div>
+        <button type="button" onClick={() => set("avatarUrl", null)} className="mt-2 text-xs text-soft underline underline-offset-2 hover:text-brand-hover">Use initials</button>
+      </fieldset>
       <div>
         <label className={label} htmlFor="pf-name">Name</label>
         <input id="pf-name" className={input} value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} />

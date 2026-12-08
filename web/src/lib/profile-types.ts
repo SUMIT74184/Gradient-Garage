@@ -96,7 +96,7 @@ export type UserProfile = PersonSummary & {
 
 export type ProfileEdit = Pick<
   UserProfile,
-  "name" | "bio" | "pronouns" | "company" | "location" | "website" | "publicEmail" | "timezone" | "socials" | "readme"
+  "avatarUrl" | "name" | "bio" | "pronouns" | "company" | "location" | "website" | "publicEmail" | "timezone" | "socials" | "readme"
 > & { status?: UserProfile["status"] };
 
 export type PeoplePage = { items: PersonSummary[]; total: number };

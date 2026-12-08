@@ -10,10 +10,11 @@ from fastapi import APIRouter, File, Form, Query, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import Field
+from sqlalchemy.exc import IntegrityError
 
 from app.config import get_settings
 from app.deps import Actor, Db, Editor, Viewer
-from app.errors import Invalid, NotFound
+from app.errors import Conflict, Invalid, NotFound
 from app.models import ContentItem, RepoKind, TokenScope, Visibility
 from app.schemas.content import CamelModel
 from app.services import git
@@ -382,7 +383,7 @@ def profile(db: Db, viewer: Viewer, username: str, page: Annotated[int, Query(ge
     own = viewer is not None and (viewer.id == user.id or svc.is_team(viewer))
     repos = svc.explore(db, owner=user, include_private=own, page=page, page_size=30, q=q, kind=kind, sort=sort)
     return {
-        "user": {**svc.owner_out(user), "joinedAt": user.created_at.isoformat() if user.created_at else None},
+        "user": {**(user.profile_data or {}), **svc.owner_out(user), "joinedAt": user.created_at.isoformat() if user.created_at else None},
         "isMe": viewer is not None and viewer.id == user.id,
         "repos": repos,
     }
@@ -391,7 +392,12 @@ def profile(db: Db, viewer: Viewer, username: str, page: Annotated[int, Query(ge
 @me_router.put("/username")
 def set_username(db: Db, user: Actor, payload: UsernameIn) -> dict:
     svc.set_username(db, user, payload.username)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Someone claimed the same name between the check and the commit; the unique index caught it
+        db.rollback()
+        raise Conflict("that username is taken", errors=[{"loc": ["username"], "msg": "Already taken"}]) from None
     return user_out(user)
 
 

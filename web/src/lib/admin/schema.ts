@@ -30,7 +30,8 @@ export const STATUS_META: Record<Status, { label: string; className: string }> =
 
 export const BADGES: Badge[] = ["new", "beta", "updated", "deprecated", "coming_soon"];
 
-export type FieldKind = "text" | "textarea" | "code" | "select" | "number" | "list" | "date";
+/** "json": an object edited as JSON text; parsed (and checked) when saving */
+export type FieldKind = "text" | "textarea" | "code" | "select" | "number" | "list" | "date" | "json";
 
 export type FieldDef = {
   key: string;
@@ -52,7 +53,7 @@ const TASK_HELP = "Hugging Face pipeline tag, e.g. text-generation, image-classi
 /** Type-specific fields, shown under "Details" (common fields are rendered separately). */
 export const FIELDS: Record<ContentType, FieldDef[]> = {
   model: [
-    { key: "author", label: "Author", kind: "text", placeholder: "your-username" },
+    { key: "author", label: "Author", kind: "text", placeholder: "sumit74184" },
     { key: "task", label: "Task", kind: "text", mono: true, help: TASK_HELP, placeholder: "text-generation" },
     { key: "kind", label: "Kind", kind: "select", options: ["base", "fine-tuned"] },
     { key: "baseModel", label: "Base model", kind: "text", nullable: true, mono: true, placeholder: "owner/model", help: "Only for fine-tunes" },
@@ -64,9 +65,18 @@ export const FIELDS: Record<ContentType, FieldDef[]> = {
     { key: "datasets", label: "Trained on (dataset ids)", kind: "list", wide: true, placeholder: "owner/dataset, press Enter" },
     { key: "capabilities", label: "Capabilities", kind: "list", wide: true, placeholder: "e.g. Calories, press Enter", help: "What it outputs or detects; shown as chips" },
     { key: "usage", label: "Usage snippet (Python)", kind: "code", nullable: true, wide: true, help: "Leave empty to use the generated snippet" },
+    { key: "gguf", label: "GGUF repo", kind: "text", nullable: true, mono: true, placeholder: "owner/model-GGUF", help: "Hugging Face repo with GGUF weights; adds Ollama and llama.cpp commands" },
+    {
+      key: "training",
+      label: "Training report (JSON)",
+      kind: "json",
+      nullable: true,
+      wide: true,
+      help: "Hardware, cost, hyperparameters, data mix, curves and findings, shown under Training on the checkpoint's page. Every key is optional; the shape is TrainingReport in src/lib/types.ts",
+    },
   ],
   dataset: [
-    { key: "author", label: "Author", kind: "text", placeholder: "your-username" },
+    { key: "author", label: "Author", kind: "text", placeholder: "sumit74184" },
     { key: "modality", label: "Modality", kind: "select", options: ["image", "video", "text", "audio", "tabular", "multimodal", "other"] },
     { key: "task", label: "Task", kind: "text", nullable: true, mono: true, help: TASK_HELP },
     { key: "size", label: "Size", kind: "text", nullable: true, placeholder: "12.4K images" },
@@ -133,7 +143,7 @@ export function emptyValues(type: ContentType): ItemValues {
   };
   for (const f of FIELDS[type]) {
     base[f.key] =
-      f.kind === "list" ? [] : f.kind === "number" ? 0 : f.kind === "select" ? f.options![0] : f.nullable ? null : "";
+      f.kind === "json" ? "" : f.kind === "list" ? [] : f.kind === "number" ? 0 : f.kind === "select" ? f.options![0] : f.nullable ? null : "";
   }
   if (type === "model") {
     base.task = "text-generation";
@@ -144,6 +154,24 @@ export function emptyValues(type: ContentType): ItemValues {
   if (type === "demo") base.sdk = "gradio";
   return base;
 }
+
+/** Starting point offered in an empty training report field. */
+export const TRAINING_EXAMPLE = {
+  summary: "What you trained, on what, and why",
+  method: "LoRA (r=16)",
+  framework: "transformers 4.46 · PEFT 0.13",
+  hardware: "1× A100 80GB",
+  gpuHours: 6,
+  wallClockHours: 6,
+  costUsd: 10,
+  trainedAt: new Date().toISOString().slice(0, 10),
+  hyperparameters: { learning_rate: "2e-4", epochs: 3, batch_size: 16 },
+  dataMix: [{ name: "owner/dataset", share: 100 }],
+  curves: [{ title: "Loss", xLabel: "step", series: [{ label: "train", points: [[0, 2.1], [500, 1.4], [1000, 1.1]] }] }],
+  findings: [{ result: "worked", text: "What made the biggest difference" }],
+  command: "python train.py --config config.yaml",
+  logsUrl: "https://wandb.ai/owner/project",
+};
 
 /** The editable keys for a type, in the order the API knows them. */
 export function editableKeys(type: ContentType): string[] {

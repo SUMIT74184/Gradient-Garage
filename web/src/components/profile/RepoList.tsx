@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/ui";
 import type { RepoKind, RepoSummary } from "@/lib/profile-types";
 import { KIND_LABEL, RepoRow } from "./RepoCard";
@@ -10,7 +10,20 @@ const SORTS = { updated: "Last updated", name: "Name", stars: "Stars" } as const
 const field = "rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-fg outline-none focus:border-brand/60";
 
 /** Repositories tab: search, filter by kind and language, sort. */
-export default function RepoList({ repos, sample, showOwner, empty }: { repos: RepoSummary[]; sample?: boolean; showOwner?: boolean; empty: string }) {
+export default function RepoList({
+  repos,
+  sample,
+  showOwner,
+  empty,
+  actions,
+}: {
+  repos: RepoSummary[];
+  sample?: boolean;
+  showOwner?: boolean;
+  empty: ReactNode;
+  /** Buttons at the end of the filter row (e.g. New / Import on your own profile) */
+  actions?: ReactNode;
+}) {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<RepoKind | "">("");
   const [lang, setLang] = useState("");
@@ -54,6 +67,7 @@ export default function RepoList({ repos, sample, showOwner, empty }: { repos: R
             </option>
           ))}
         </select>
+        {actions}
       </div>
       {filtered && (
         <p className="flex items-center justify-between border-b border-line py-3 text-sm text-muted">

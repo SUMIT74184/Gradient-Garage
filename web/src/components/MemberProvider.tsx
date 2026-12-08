@@ -8,6 +8,7 @@ type Ref = { type: string; id: string };
 type MemberState = {
   /** undefined while loading, null when signed out */
   user: AdminUser | null | undefined;
+  updateProfile: (name: string, avatarUrl: string | null) => void;
   isSaved: (type: string, id: string) => boolean;
   toggleSaved: (type: string, id: string) => Promise<"saved" | "removed" | "signed-out" | "error">;
   recordView: (type: string, id: string) => void;
@@ -15,6 +16,7 @@ type MemberState = {
 
 const Ctx = createContext<MemberState>({
   user: null,
+  updateProfile: () => {},
   isSaved: () => false,
   toggleSaved: async () => "signed-out",
   recordView: () => {},
@@ -40,6 +42,10 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
+  }, []);
+
+  const updateProfile = useCallback((name: string, avatarUrl: string | null) => {
+    setUser((current) => current ? { ...current, name, avatarUrl } : current);
   }, []);
 
   const isSaved = useCallback((type: string, id: string) => saved.has(key(type, id)), [saved]);
@@ -82,7 +88,7 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
-  const value = useMemo(() => ({ user, isSaved, toggleSaved, recordView }), [user, isSaved, toggleSaved, recordView]);
+  const value = useMemo(() => ({ user, updateProfile, isSaved, toggleSaved, recordView }), [user, updateProfile, isSaved, toggleSaved, recordView]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -17,6 +17,10 @@ async function run(fn: () => Promise<unknown>): Promise<QuietResult> {
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     if (e.status === 401) return { ok: false, error: "signed-out" };
+    if (e.status === 422 && Array.isArray(e.body.detail)) {
+      const issue = e.body.detail[0] as { msg?: string } | undefined;
+      return { ok: false, error: issue?.msg?.replace(/^Value error, /, "") ?? "Check the profile fields and try again." };
+    }
     if (e.status === 404 && e.body.detail === "Not Found") return { ok: false, error: MISSING };
     return { ok: false, error: e.message };
   }
@@ -32,16 +36,10 @@ export async function setStar(owner: string, name: string, star: boolean) {
   return run(() => adminApi(`/repos/${u(owner)}/${u(name)}/star`, { method: "PUT", body: JSON.stringify({ starred: star }) }));
 }
 
-export async function saveProfile(edit: ProfileEdit): Promise<QuietResult & { partial?: boolean }> {
-  let res = await run(() => adminApi("/auth/me/profile", { method: "PATCH", body: JSON.stringify(edit) }));
-  let partial = false;
-  if (!res.ok && res.error === MISSING) {
-    // No profile fields on the API yet: the display name is the one thing it can store
-    res = await run(() => adminApi("/auth/me", { method: "PATCH", body: JSON.stringify({ name: edit.name }) }));
-    partial = res.ok;
-  }
+export async function saveProfile(edit: ProfileEdit): Promise<QuietResult> {
+  const res = await run(() => adminApi("/auth/me/profile", { method: "PATCH", body: JSON.stringify(edit) }));
   if (res.ok) refresh();
-  return { ...res, partial };
+  return res;
 }
 
 export async function chooseUsername(username: string) {

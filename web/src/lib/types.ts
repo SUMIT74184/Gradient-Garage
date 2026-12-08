@@ -21,6 +21,52 @@ export type Benchmark = {
   unit?: string;
   /** e.g. WER or perplexity, where smaller scores rank higher */
   lowerIsBetter?: boolean;
+  /** Provenance: the exact command that produced the score. A score with one counts as reproducible. */
+  command?: string;
+  /** ISO date the score was measured */
+  evaluatedAt?: string;
+  /** Commit of the eval code / model revision it ran at */
+  commit?: string;
+  /** Where the raw per-example outputs can be downloaded */
+  outputsUrl?: string;
+};
+
+/**
+ * How a checkpoint was trained, shown on its page under "Training". Every field is optional;
+ * the API validates the same shape (api/app/schemas/content.py: TrainingReport).
+ */
+export type TrainingReport = {
+  /** One or two sentences, e.g. "SFT on UltraChat, then DPO on UltraFeedback" */
+  summary?: string;
+  /** e.g. "SFT → DPO", "LoRA (r=16)" */
+  method?: string;
+  /** e.g. "transformers 4.46 + TRL 0.12" */
+  framework?: string;
+  /** e.g. "4× A100 80GB" */
+  hardware?: string;
+  gpuHours?: number;
+  wallClockHours?: number;
+  /** Estimated compute cost */
+  costUsd?: number;
+  /** ISO date training finished */
+  trainedAt?: string;
+  hyperparameters?: Record<string, string | number | boolean>;
+  /** Training data mix, shares in percent */
+  dataMix?: { name: string; share: number; note?: string }[];
+  /** Charts: each has one or more series of [x, y] points (x is usually the step) */
+  curves?: {
+    title: string;
+    xLabel?: string;
+    /** Defaults to true (loss); set false for accuracy-style curves */
+    lowerIsBetter?: boolean;
+    series: { label: string; points: [number, number][] }[];
+  }[];
+  /** What worked, what didn't, and other notes from the run */
+  findings?: { result: "worked" | "failed" | "note"; text: string }[];
+  /** Command or config to reproduce the run */
+  command?: string;
+  /** W&B / TensorBoard / logs link */
+  logsUrl?: string;
 };
 
 export type MLModel = Curation & {
@@ -48,6 +94,9 @@ export type MLModel = Curation & {
   capabilities?: string[];
   /** Custom Python usage snippet; overrides the generated one */
   usage?: string;
+  /** Hugging Face repo with GGUF weights ("owner/model-GGUF"), for Ollama and llama.cpp */
+  gguf?: string;
+  training?: TrainingReport;
   links: {
     huggingface?: string;
     github?: string;

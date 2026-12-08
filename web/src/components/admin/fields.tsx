@@ -13,7 +13,7 @@ export function Field({
   children,
 }: {
   label: string;
-  help?: string;
+  help?: ReactNode;
   error?: string;
   htmlFor?: string;
   wide?: boolean;
@@ -143,6 +143,15 @@ export function BenchmarksEditor({
   error?: string;
 }) {
   const set = (i: number, patch: Partial<BenchmarkRow>) => onChange(value.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+  // Rows with their provenance fields open
+  const [open, setOpen] = useState<Set<number>>(new Set());
+  const toggle = (i: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
   const move = (i: number, d: -1 | 1) => {
     const next = [...value];
     [next[i], next[i + d]] = [next[i + d], next[i]];
@@ -161,7 +170,8 @@ export function BenchmarksEditor({
         </div>
       )}
       {value.map((b, i) => (
-        <div key={i} className="grid grid-cols-2 items-center gap-2 rounded-lg border border-line p-2 sm:grid-cols-[1fr_6rem_5rem_auto_auto] sm:border-0 sm:p-0">
+        <div key={i} className="space-y-2">
+        <div className="grid grid-cols-2 items-center gap-2 rounded-lg border border-line p-2 sm:grid-cols-[1fr_6rem_5rem_auto_auto] sm:border-0 sm:p-0">
           <input
             aria-label="Benchmark name"
             value={b.name}
@@ -188,6 +198,15 @@ export function BenchmarksEditor({
             <span className="sm:sr-only">Lower is better (WER, perplexity)</span>
           </label>
           <div className="flex justify-end gap-0.5">
+            <button
+              type="button"
+              onClick={() => toggle(i)}
+              aria-expanded={open.has(i)}
+              title="How this score was produced: command, date, commit, raw outputs"
+              className={`${buttonClass.ghost} ${b.command?.trim() ? "!text-emerald-300" : ""}`}
+            >
+              {b.command?.trim() ? "✓ Provenance" : "+ Provenance"}
+            </button>
             <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className={buttonClass.ghost}>
               ↑
             </button>
@@ -198,6 +217,34 @@ export function BenchmarksEditor({
               ×
             </button>
           </div>
+        </div>
+        {open.has(i) && (
+          <div className="grid gap-2 rounded-lg border border-line bg-fg/[0.02] p-3 sm:grid-cols-3">
+            <label className="text-[11px] text-muted sm:col-span-3">
+              Command that produced the score (a score with one is shown as reproducible)
+              <textarea
+                value={b.command ?? ""}
+                onChange={(e) => set(i, { command: e.target.value })}
+                rows={2}
+                spellCheck={false}
+                placeholder="evalkit run owner/model --suite mmlu --shots 5"
+                className={`${inputClass} mt-1 font-mono text-xs`}
+              />
+            </label>
+            <label className="text-[11px] text-muted">
+              Evaluated on
+              <input type="date" value={b.evaluatedAt ?? ""} onChange={(e) => set(i, { evaluatedAt: e.target.value })} className={`${inputClass} mt-1`} />
+            </label>
+            <label className="text-[11px] text-muted">
+              Commit
+              <input value={b.commit ?? ""} onChange={(e) => set(i, { commit: e.target.value })} placeholder="9c1e4fa" className={`${inputClass} mt-1 font-mono`} />
+            </label>
+            <label className="text-[11px] text-muted">
+              Raw outputs URL
+              <input value={b.outputsUrl ?? ""} onChange={(e) => set(i, { outputsUrl: e.target.value })} placeholder="https://…" className={`${inputClass} mt-1 font-mono`} />
+            </label>
+          </div>
+        )}
         </div>
       ))}
       {error && <p className="text-xs text-red-300">{error}</p>}

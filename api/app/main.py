@@ -8,8 +8,8 @@ from app import errors
 from app.config import get_settings
 from app.deps import require_role
 from app.models import Role
-from app.routers import admin_content, admin_media, admin_site, admin_taxonomy, admin_tools, admin_users, auth, git_http, imports, public, repos
-from app.services import importer
+from app.routers import admin_content, admin_media, admin_site, admin_taxonomy, admin_tools, admin_users, auth, connections, git_http, imports, public, repos
+from app.services import importer, secretbox
 from app.storage import get_storage
 
 settings = get_settings()
@@ -22,6 +22,7 @@ if settings.is_production and not settings.smtp_host:
 
 if settings.is_production and settings.import_allow_local:
     raise RuntimeError("IMPORT_ALLOW_LOCAL is for tests only; it would let imports reach this server's own network")
+secretbox.check_key()  # a malformed IMPORT_SECRET_KEY stops startup instead of silently switching private imports off
 
 
 @asynccontextmanager
@@ -58,6 +59,7 @@ v1.include_router(repos.router)
 v1.include_router(repos.users_router)
 v1.include_router(repos.me_router)
 v1.include_router(imports.router)
+v1.include_router(connections.router)
 
 # Every admin route needs a team member (Viewer or above); write routes also check the role.
 # Public "member" accounts can't reach any of it.
