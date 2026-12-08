@@ -1,0 +1,143 @@
+/* ---------- hosted repos: README markdown and code views ---------- */
+
+.markdown-body {
+  color: var(--color-soft);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.6em 0 0.6em;
+}
+.markdown-body h1 {
+  font-size: 1.85em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-line);
+}
+.markdown-body h2 {
+  font-size: 1.4em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-line);
+}
+.markdown-body h3 {
+  font-size: 1.15em;
+}
+.markdown-body :is(p, ul, ol, blockquote, table, pre) {
+  margin: 0 0 1em;
+}
+.markdown-body ul {
+  list-style: disc;
+  padding-left: 1.6em;
+}
+.markdown-body ol {
+  list-style: decimal;
+  padding-left: 1.6em;
+}
+.markdown-body li + li {
+  margin-top: 0.25em;
+}
+.markdown-body li > :is(ul, ol) {
+  margin: 0.25em 0 0;
+}
+.markdown-body a {
+  color: var(--color-brand-hover);
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+.markdown-body strong {
+  color: var(--color-fg);
+}
+.markdown-body blockquote {
+  border-left: 3px solid var(--color-line-strong);
+  padding-left: 1em;
+  color: var(--color-muted);
+}
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 6px;
+  padding: 0.15em 0.4em;
+}
+.markdown-body pre {
+  background: rgb(0 0 0 / 0.5);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 1em;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+.markdown-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.markdown-body :is(th, td) {
+  border: 1px solid var(--color-line-strong);
+  padding: 0.4em 0.8em;
+}
+.markdown-body th {
+  color: var(--color-fg);
+  background: rgb(255 255 255 / 0.04);
+}
+.markdown-body img {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 6px;
+}
+.markdown-body hr {
+  border-color: var(--color-line);
+  margin: 1.5em 0;
+}
+.markdown-body input[type="checkbox"] {
+  margin-right: 0.4em;
+}
+
+/* Shiki output: line numbers from a CSS counter */
+.code-view pre.shiki {
+  background: transparent !important;
+  margin: 0;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  counter-reset: line;
+}
+.code-view pre.shiki code {
+  display: block;
+  min-width: max-content;
+}
+.code-view pre.shiki .line {
+  display: inline-block;
+  width: 100%;
+  padding-right: 1rem;
+}
+.code-view pre.shiki .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 3.5rem;
+  margin-right: 1rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--color-muted);
+  opacity: 0.55;
+  user-select: none;
+}
+.code-view pre.shiki .line:hover {
+  background: rgb(255 255 255 / 0.03);
+}

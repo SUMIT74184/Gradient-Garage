@@ -8,6 +8,8 @@ Open-source hub for ML models, fine-tunes, datasets, demos and libraries, with a
 | `api/` | FastAPI + Postgres: content, lifecycle, tags/labels, revisions, activity log |
 | `docs/admin-panel-plan.md` | The admin panel plan and phase checklist |
 | `docs/deploy.md` | Production deploy (Docker Compose + Caddy HTTPS) |
+| `docs/repos-plan.md` | Hosted git repositories (clone/push, file browser, Explore) |
+| `docs/import-plan.md` | Importing repos from GitHub / GitLab / Hugging Face, with its security rules |
 
 ## Run locally
 
@@ -28,6 +30,8 @@ npm run dev                             # site: http://localhost:3000  admin: ht
 ```
 
 Hugging Face sync: set the accounts in **Admin → Hugging Face sync** (or `HF_USERNAME` in `api/.env`) and press "Sync now". To run it daily, add a cron line such as `0 4 * * * cd /path/to/api && .venv/bin/python -m scripts.sync --quiet`.
+
+Repositories: members create repos at `/new` (or import one from GitHub / GitLab / Hugging Face at `/new/import`, confirmed email needed), browse at `/explore`, and push with `git push http://localhost:3000/<user>/<repo>.git` using an access token from `/account#tokens` as the password. Needs `git` on the API machine; repos are stored in `api/repos/` (`REPOS_DIR`).
 
 Tests: `cd api && .venv/bin/pytest` (uses the `gg_test` database the compose file creates).
 

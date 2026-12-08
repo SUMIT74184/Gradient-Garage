@@ -142,7 +142,7 @@ function DemoBody({ demo, hub, onSelect }: { demo: Demo } & Props) {
             onClick={() => setLive(true)}
             className="dot-bg group relative grid h-56 w-full place-items-center overflow-hidden rounded-xl border border-line bg-surface-2 transition hover:border-brand/40"
           >
-            <span className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_50%,rgb(240_122_42/0.25),transparent_70%)]" />
+            <span className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_25%,transparent),transparent_70%)]" />
             <span className="relative flex flex-col items-center gap-3">
               <span className="text-5xl transition group-hover:scale-110">{demo.emoji ?? "▶"}</span>
               <span className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-fg">Run it here</span>
@@ -199,7 +199,7 @@ export default function HubDrawer({
           : { title: `${item.emoji ? `${item.emoji} ` : ""}${item.name}`, subtitle: item.id };
 
   return (
-    <DrawerShell type={type} scrollKey={key} itemId={item.id} onClose={onClose} {...header}>
+    <DrawerShell type={type} scrollKey={key} itemId={item.id} hostedRepo={(item as { hostedRepo?: string }).hostedRepo} onClose={onClose} {...header}>
       {type === "model" && <ModelDrawer key={key} model={item} hub={hub} onSelect={onSelect} />}
       {type === "library" && <LibraryBody key={key} lib={item} hub={hub} onSelect={onSelect} />}
       {type === "dataset" && <DatasetBody key={key} ds={item} hub={hub} onSelect={onSelect} />}

@@ -13,7 +13,7 @@ function Underlined({ children }: { children: ReactNode }) {
         <path
           d="M3 14 C 50 4, 120 4, 197 10"
           fill="none"
-          stroke="#f07a2a"
+          className="stroke-brand"
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray="220"

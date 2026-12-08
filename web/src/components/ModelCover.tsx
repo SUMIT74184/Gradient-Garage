@@ -63,7 +63,7 @@ function Glyph({ task }: { task: string }) {
 export default function ModelCover({ model }: { model: MLModel }) {
   if (model.cover) {
     return (
-      <div className="relative h-28 overflow-hidden rounded-xl border border-line bg-surface-2">
+      <div className="relative h-24 overflow-hidden rounded-lg border border-line bg-surface-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- admin uploads, already sized by the API */}
         <img
           src={model.cover.url}
@@ -82,13 +82,13 @@ export default function ModelCover({ model }: { model: MLModel }) {
   return (
     <div
       aria-hidden="true"
-      className="dot-bg relative h-28 overflow-hidden rounded-xl border border-line bg-surface-2"
+      className="dot-bg relative h-24 overflow-hidden rounded-lg border border-line bg-surface-2"
       style={{
-        backgroundImage: `radial-gradient(60% 90% at ${x}% ${y}%, rgb(240 122 42 / 0.35), transparent 70%), radial-gradient(circle, rgb(220 220 225 / 0.16) 1px, transparent 1px)`,
+        backgroundImage: `radial-gradient(60% 90% at ${x}% ${y}%, color-mix(in srgb, var(--color-brand) 35%, transparent), transparent 70%), radial-gradient(circle, rgb(220 220 225 / 0.16) 1px, transparent 1px)`,
         backgroundSize: "auto, 14px 14px",
       }}
     >
-      <svg viewBox="0 0 48 48" className="absolute bottom-3 right-3 size-14 text-brand-hover/90 transition-transform duration-500 group-hover:scale-110">
+      <svg viewBox="0 0 48 48" className="absolute bottom-2.5 right-2.5 size-11 text-brand-hover/90 transition-transform duration-500 group-hover:scale-110">
         <Glyph task={model.task} />
       </svg>
       <span className="absolute left-3 top-3 rounded-full bg-ink/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-soft backdrop-blur">

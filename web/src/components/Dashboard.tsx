@@ -35,11 +35,11 @@ export default function Dashboard({ hub }: { hub: Hub }) {
   );
 
   return (
-    <div className="relative mx-auto mt-16 w-full max-w-[1400px] space-y-24 px-6 md:px-12 lg:mt-24 lg:space-y-32">
+    <div className="relative mx-auto mt-12 w-full max-w-[1400px] space-y-16 px-4 text-sm md:px-6 lg:mt-16 lg:space-y-20 lg:px-8">
       {/* Ambient orange light behind the sections */}
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -top-40 -z-10 h-[900px] bg-[radial-gradient(45%_45%_at_50%_50%,rgb(240_122_42/0.12),transparent_100%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 top-[45%] -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_20%_50%,rgb(240_122_42/0.08),transparent_100%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -bottom-40 -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_75%_50%,rgb(240_122_42/0.1),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -top-40 -z-10 h-[900px] bg-[radial-gradient(45%_45%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_12%,transparent),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 top-[45%] -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_20%_50%,color-mix(in_srgb,var(--color-brand)_8%,transparent),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -bottom-40 -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_75%_50%,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_100%)]" />
 
       <HubOverview hub={hub} />
       <ModelCatalog models={hub.models} demoModelIds={demoModelIds} onSelect={selectModel} />

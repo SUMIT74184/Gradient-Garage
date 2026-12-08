@@ -47,13 +47,13 @@ export default function Leaderboard({
       />
 
       {benchmarks.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">
+        <div className="mt-5 rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
           Add <code className="font-mono text-soft">benchmarks</code> to your models to see a
           leaderboard.
         </div>
       ) : (
         <>
-          <div className="mt-10 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Benchmark">
+          <div className="mt-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Benchmark">
             {benchmarks.map((b) => (
               <button
                 key={b}
@@ -61,7 +61,7 @@ export default function Leaderboard({
                 role="tab"
                 aria-selected={b === active}
                 onClick={() => setSelected(b)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   b === active
                     ? "bg-brand text-brand-fg"
                     : "border border-line bg-surface text-soft hover:border-brand/40 hover:text-fg"
@@ -72,14 +72,14 @@ export default function Leaderboard({
             ))}
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
-                  <th className="w-12 px-5 py-3 font-medium">#</th>
-                  <th className="px-5 py-3 font-medium">Model</th>
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="w-[40%] px-5 py-3 font-medium">
+                  <th className="w-12 px-4 py-2 font-medium">#</th>
+                  <th className="px-4 py-2 font-medium">Model</th>
+                  <th className="px-4 py-2 font-medium">Type</th>
+                  <th className="w-[40%] px-4 py-2 font-medium">
                     {active}
                     {lowerIsBetter && <span className="ml-1 normal-case">(lower is better)</span>}
                   </th>
@@ -97,10 +97,10 @@ export default function Leaderboard({
                       onClick={() => onSelect(model)}
                       className="cursor-pointer border-b border-line last:border-0 hover:bg-surface-2"
                     >
-                      <td className={`px-5 py-3 tabular-nums ${i === 0 ? "text-gold-300" : "text-muted"}`}>
+                      <td className={`px-4 py-2 tabular-nums ${i === 0 ? "text-gold-300" : "text-muted"}`}>
                         {i + 1}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-4 py-2">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -113,10 +113,10 @@ export default function Leaderboard({
                         </button>
                         <div className="font-mono text-xs text-muted">{model.id}</div>
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-4 py-2">
                         <KindBadge kind={model.kind} />
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-4 py-2">
                         <div className="flex items-center gap-3">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/5">
                             <div

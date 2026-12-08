@@ -12,13 +12,13 @@ export default function SectionHeader({
 }) {
   return (
     <div className="text-center" data-reveal>
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
         <span className="text-brand">{"//"}</span> {eyebrow}
       </p>
-      <h2 className="display mt-3 text-3xl tracking-tight md:text-4xl lg:text-5xl">
+      <h2 className="display mt-2 text-2xl tracking-tight md:text-3xl">
         {title} {accent && <span className="text-brand">{accent}</span>}
       </h2>
-      {description && <p className="mx-auto mt-4 max-w-xl text-muted">{description}</p>}
+      {description && <p className="mx-auto mt-2 max-w-xl text-sm text-muted">{description}</p>}
     </div>
   );
 }

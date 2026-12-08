@@ -6,16 +6,20 @@ import { useSiteContent } from "@/components/SiteContentProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { href } from "@/config/sections";
 
+/** Brand mark: a loss curve with the ball settled in its minimum. Mirrors src/app/icon.svg. */
 export function Logo({ size = 32 }: { size?: number }) {
-  const { site } = useSiteContent();
   return (
-    <span
-      aria-hidden="true"
-      className="display inline-flex shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-brand-hover to-brand font-semibold text-brand-fg"
-      style={{ width: size, height: size, fontSize: size * 0.5, lineHeight: 1 }}
-    >
-      {site.mark}
-    </span>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="shrink-0">
+      <rect width="32" height="32" rx="7" className="fill-brand" />
+      <path
+        d="M7 9.5C10.5 25 21.5 25 25 9.5"
+        fill="none"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        className="stroke-brand-fg"
+      />
+      <circle cx="16" cy="16.25" r="3" className="fill-brand-fg" />
+    </svg>
   );
 }
 
@@ -31,6 +35,8 @@ export default function Navbar() {
     { href: `${base}#leaderboard`, label: "Leaderboard", wide: true },
     { href: base + href("dataset"), label: S.dataset.label },
     { href: base + href("library"), label: S.library.label },
+    { href: "/explore", label: "Explore" },
+    { href: "/people", label: "People" },
   ];
   return (
     <header className="sticky top-0 z-40 h-14">

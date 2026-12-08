@@ -46,6 +46,32 @@ class Settings(BaseSettings):
     media_dir: str = "media"
     max_upload_mb: int = 10
 
+    # Git repositories (bare repos, one folder per repo id)
+    repos_dir: str = "repos"
+    # Largest single file allowed in a repo (push or browser upload). Bigger files wait for LFS.
+    repo_max_file_mb: int = 50
+    # Largest single push (the pack git sends)
+    repo_max_push_mb: int = 500
+    # Repos one account can own
+    repo_max_per_user: int = 200
+
+    # Importing repos from GitHub / GitLab / Hugging Face (docs/import-plan.md)
+    # Largest repo that can be imported (MB on disk after the fetch)
+    import_max_mb: float = 500
+    import_timeout_minutes: float = 15
+    # Imports running at once, server-wide
+    import_concurrency: int = 2
+    # Imports one member can start per 24 hours
+    import_daily_limit: int = 10
+    # Branches + tags
+    import_max_refs: int = 5000
+    # Extra hosts to import from (self-hosted GitLab / Gitea), comma-separated, e.g. "git.example.org"
+    import_extra_hosts: str = ""
+    # Run the import worker thread in this process (tests switch it off and run jobs directly)
+    import_worker: bool = True
+    # TESTS ONLY: allow http://127.0.0.1 sources. Refused at startup in production.
+    import_allow_local: bool = False
+
     # Sync job. HF_USERNAME is the default account(s) to import from (comma-separated
     # users/orgs) until an Owner saves sync settings in the admin panel.
     hf_username: str = ""

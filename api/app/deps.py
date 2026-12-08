@@ -27,6 +27,19 @@ def current_user(db: Db, token: Token) -> User:
     return auth_svc.user_for_token(db, token)
 
 
+def optional_user(db: Db, authorization: Annotated[str | None, Header()] = None) -> User | None:
+    """The signed-in user, or None for visitors (and for expired sessions: public pages still work)."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    try:
+        return auth_svc.user_for_token(db, authorization[7:].strip())
+    except auth_svc.Unauthorized:
+        return None
+
+
+Viewer = Annotated[User | None, Depends(optional_user)]
+
+
 def require_role(need: Role):
     def dep(user: Annotated[User, Depends(current_user)]) -> User:
         if not auth_svc.has_role(user, need):

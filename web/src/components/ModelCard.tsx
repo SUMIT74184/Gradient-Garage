@@ -28,7 +28,7 @@ export default function ModelCard({
     <button
       type="button"
       onClick={onSelect}
-      className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+      className="group flex h-full flex-col rounded-xl border border-line bg-surface p-3.5 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
     >
       <div className="relative">
         <ModelCover model={model} />
@@ -39,9 +39,9 @@ export default function ModelCard({
           </span>
         )}
       </div>
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate font-semibold text-fg group-hover:text-brand-hover">
+          <h3 className="truncate text-sm font-semibold text-fg group-hover:text-brand-hover">
             {model.name}
           </h3>
           <p className="truncate font-mono text-xs text-muted">{model.id}</p>
@@ -50,11 +50,11 @@ export default function ModelCard({
         <KindBadge kind={model.kind} />
       </div>
 
-      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">
+      <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-muted">
         {model.description}
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-1.5">
         <span className="rounded-md bg-fg/5 px-2 py-0.5 text-[11px] text-soft">
           {formatTask(model.task)}
         </span>
@@ -68,7 +68,7 @@ export default function ModelCard({
         </span>
       </div>
 
-      <div className="mt-auto flex items-center gap-4 pt-5 text-xs text-muted">
+      <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted">
         <span className="tabular-nums">
           <span className="text-gold-400">↓</span> {formatCompact(model.downloads)}
         </span>

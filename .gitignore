@@ -16,3 +16,6 @@ api/media/
 api/outbox/
 
 .DS_Store
+
+# Git repositories (dev)
+api/repos/

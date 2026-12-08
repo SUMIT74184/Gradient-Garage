@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ItemEditor from "@/components/admin/ItemEditor";
+import { LinkRepoCard } from "@/components/repos/LinkRepoCard";
 import { BackLink, PageHeader, StatusPill } from "@/components/admin/ui";
 import { ApiError } from "@/lib/api";
 import { getItem, getLabels, getRevisions, getTags } from "@/lib/admin/data";
@@ -52,6 +53,7 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
         labels={labels}
         tagSuggestions={tags.map((t) => t.name)}
       />
+      <LinkRepoCard itemId={item.id} current={item.hostedRepo ?? null} />
     </div>
   );
 }

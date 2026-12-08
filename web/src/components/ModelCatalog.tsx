@@ -78,7 +78,7 @@ export default function ModelCatalog({
   }, [models, query, task, kind, sort, activeDomain]);
 
   const chip = (active: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+    `rounded-full px-3 py-1 text-xs font-medium transition ${
       active
         ? "bg-brand text-brand-fg"
         : "border border-line bg-surface text-soft hover:border-brand/40 hover:text-fg"
@@ -93,7 +93,7 @@ export default function ModelCatalog({
         description="Everything I trained or fine-tuned. Click a card for benchmarks, its corpus, usage and the playground."
       />
 
-      <div className="mt-10 flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="mt-6 flex flex-col gap-2 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <input
             type="search"
@@ -101,7 +101,7 @@ export default function ModelCatalog({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search checkpoints, tags, base models…"
             aria-label="Search checkpoints"
-            className="w-full rounded-full border border-line bg-surface px-5 py-2.5 text-sm text-fg placeholder:text-muted focus:border-brand/50 focus:outline-none"
+            className="w-full rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-fg placeholder:text-muted focus:border-brand/50 focus:outline-none"
           />
         </div>
         <div className="flex gap-2">
@@ -116,7 +116,7 @@ export default function ModelCatalog({
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             aria-label="Sort checkpoints"
-            className="w-full cursor-pointer appearance-none rounded-full border border-line bg-surface px-4 py-2.5 pr-10 text-sm text-soft shadow-sm transition hover:border-brand/40 focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20 lg:min-w-48"
+            className="w-full cursor-pointer appearance-none rounded-full border border-line bg-surface px-4 py-1.5 pr-10 text-sm text-soft shadow-sm transition hover:border-brand/40 focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20 lg:min-w-48"
           >
             {SORTS.map((s) => (
               <option key={s.value} value={s.value} className="bg-surface text-fg">
@@ -136,7 +136,7 @@ export default function ModelCatalog({
       </div>
 
       {domains.length > 0 && (
-        <div className="mt-6 flex flex-wrap justify-center gap-1 rounded-full border border-line bg-surface p-1 sm:mx-auto sm:w-fit">
+        <div className="mt-4 flex flex-wrap justify-center gap-1 rounded-full border border-line bg-surface p-1 sm:mx-auto sm:w-fit">
           {[{ id: "all", label: "All domains", match: () => true }, ...domains].map((d) => (
             <button
               key={d.id}
@@ -145,7 +145,7 @@ export default function ModelCatalog({
                 setDomain(d.id);
                 setTask("all");
               }}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 domain === d.id ? "bg-fg text-ink" : "text-muted hover:text-fg"
               }`}
             >
@@ -170,13 +170,13 @@ export default function ModelCatalog({
       </div>
 
       {visible.length ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {visible.map((m) => (
             <ModelCard key={m.id} model={m} hasDemo={demoModelIds?.has(m.id.toLowerCase())} onSelect={() => onSelect(m)} />
           ))}
         </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">
+        <div className="mt-5 rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
           No checkpoints match these filters.
         </div>
       )}

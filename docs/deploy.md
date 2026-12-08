@@ -50,7 +50,8 @@ $C exec -T db pg_dump -U gg gg | gzip > backup-$(date +%F).sql.gz            # d
 docker run --rm -v gradient-garage_media:/m -v "$PWD":/b alpine tar czf /b/media-$(date +%F).tgz -C /m .   # uploads
 ```
 
-(The media volume is named `<folder>_media`; check with `docker volume ls`.)
+docker run --rm -v gradient-garage_repos:/r -v "$PWD":/b alpine tar czf /b/repos-$(date +%F).tgz -C /r .   # git repositories
+(The volumes are named `<folder>_media` and `<folder>_repos`; check with `docker volume ls`.)
 
 ## Notes
 

@@ -272,9 +272,12 @@ export function DrawerShell({
   badge,
   scrollKey,
   itemId,
+  hostedRepo,
   onClose,
   children,
 }: {
+  /** `owner/name` of the repo on this site that holds the item's files */
+  hostedRepo?: string;
   /** When this changes (another item opened in place), scroll back to the top */
   scrollKey?: string;
   type: ItemType;
@@ -346,7 +349,24 @@ export function DrawerShell({
           </button>
           </div>
         </header>
-        <div className="space-y-8 px-6 py-6">{children}</div>
+        <div className="space-y-8 px-6 py-6">
+          {hostedRepo && (
+            <a
+              href={`/${hostedRepo}`}
+              className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm transition hover:border-brand/60 hover:bg-brand/10"
+            >
+              <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-brand-hover" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+              </svg>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-fg">Browse files</span>
+                <span className="block truncate font-mono text-xs text-muted">{hostedRepo}</span>
+              </span>
+              <span className="text-brand-hover" aria-hidden="true">→</span>
+            </a>
+          )}
+          {children}
+        </div>
       </aside>
     </div>
   );

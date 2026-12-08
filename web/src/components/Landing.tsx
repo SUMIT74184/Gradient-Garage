@@ -256,7 +256,7 @@ export function OpenSource({ models, content }: WithContent & { models: MLModel[
   const likes = models.reduce((s, m) => s + m.likes, 0);
   const authors = [...new Set(models.map((m) => m.author))];
   return (
-    <div className="col-span-full mt-16 flex flex-col items-center gap-6 rounded-3xl bg-[radial-gradient(50%_70%_at_50%_0%,rgb(240_122_42/0.16),transparent_75%)] py-12 text-center lg:mt-24 lg:py-16" data-reveal>
+    <div className="col-span-full mt-16 flex flex-col items-center gap-6 rounded-3xl bg-[radial-gradient(50%_70%_at_50%_0%,color-mix(in_srgb,var(--color-brand)_16%,transparent),transparent_75%)] py-12 text-center lg:mt-24 lg:py-16" data-reveal>
       <h2 className="display text-4xl tracking-tight text-brand lg:text-5xl">
         <a href={site.githubUrl} target="_blank" rel="noopener" className="transition-colors hover:text-brand-hover">
           {copy.title}

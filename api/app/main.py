@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -6,7 +8,8 @@ from app import errors
 from app.config import get_settings
 from app.deps import require_role
 from app.models import Role
-from app.routers import admin_content, admin_media, admin_site, admin_taxonomy, admin_tools, admin_users, auth, public
+from app.routers import admin_content, admin_media, admin_site, admin_taxonomy, admin_tools, admin_users, auth, git_http, imports, public, repos
+from app.services import importer
 from app.storage import get_storage
 
 settings = get_settings()
@@ -17,7 +20,19 @@ if settings.is_production and not settings.smtp_host:
     # inside the container instead of being delivered
     raise RuntimeError("set SMTP_HOST in production; sign-up confirmation, password resets and invites are sent by email")
 
-app = FastAPI(title="Gradient Garage API", version="0.1.0")
+if settings.is_production and settings.import_allow_local:
+    raise RuntimeError("IMPORT_ALLOW_LOCAL is for tests only; it would let imports reach this server's own network")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if settings.import_worker:
+        importer.start_worker()
+    yield
+    importer.stop_worker()
+
+
+app = FastAPI(title="Gradient Garage API", version="0.1.0", lifespan=lifespan)
 errors.install(app)
 app.add_middleware(
     CORSMiddleware,
@@ -39,12 +54,17 @@ async def security_headers(request, call_next):
 v1 = APIRouter(prefix="/api/v1")
 v1.include_router(public.router)
 v1.include_router(auth.router)
+v1.include_router(repos.router)
+v1.include_router(repos.users_router)
+v1.include_router(repos.me_router)
+v1.include_router(imports.router)
 
 # Every admin route needs a team member (Viewer or above); write routes also check the role.
 # Public "member" accounts can't reach any of it.
 admin = APIRouter(prefix="/admin", dependencies=[Depends(require_role(Role.viewer))])
 admin.include_router(admin_tools.router)
 admin.include_router(admin_content.router)
+admin.include_router(repos.admin_router)
 admin.include_router(admin_taxonomy.router)
 admin.include_router(admin_media.router)
 admin.include_router(admin_site.router)
@@ -52,6 +72,8 @@ admin.include_router(admin_users.router)
 v1.include_router(admin)
 
 app.include_router(v1)
+# git clone / push (the website forwards /<owner>/<repo>.git/* here)
+app.include_router(git_http.router)
 
 # Uploaded images. The website proxies /media/* here so they're same-origin for the browser.
 app.mount("/media", StaticFiles(directory=get_storage().root), name="media")

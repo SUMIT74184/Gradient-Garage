@@ -62,13 +62,41 @@ export default function AccountMenu() {
       {open && (
         <div role="menu" className="absolute right-0 top-10 z-50 w-60 rounded-xl border border-line bg-surface p-1.5 shadow-2xl">
           <div className="border-b border-line px-3 pb-2.5 pt-1.5">
-            <p className="truncate text-sm text-fg">{user.name || "Your account"}</p>
+            <p className="truncate text-sm text-fg">{user.name || user.username || "Your account"}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
             {!user.emailVerified && <p className="mt-1 text-[11px] text-gold-300">Email not confirmed yet</p>}
+          </div>
+          <div className="border-b border-line py-1">
+            {user.username ? (
+              <>
+                <Link role="menuitem" href={`/${user.username}`} className={item} onClick={() => setOpen(false)}>
+                  Your profile
+                </Link>
+                <Link role="menuitem" href={`/${user.username}?tab=repositories`} className={item} onClick={() => setOpen(false)}>
+                  Your repositories
+                </Link>
+                <Link role="menuitem" href={`/${user.username}?tab=stars`} className={item} onClick={() => setOpen(false)}>
+                  Your stars
+                </Link>
+              </>
+            ) : (
+              <Link role="menuitem" href="/account#profile" className={item} onClick={() => setOpen(false)}>
+                Set up your profile
+              </Link>
+            )}
+            <Link role="menuitem" href="/new" className={item} onClick={() => setOpen(false)}>
+              New repository
+            </Link>
+            <Link role="menuitem" href="/people" className={item} onClick={() => setOpen(false)}>
+              People
+            </Link>
           </div>
           <div className="py-1">
             <Link role="menuitem" href="/account#saved" className={item} onClick={() => setOpen(false)}>
               Saved &amp; recently viewed
+            </Link>
+            <Link role="menuitem" href="/account#appearance" className={item} onClick={() => setOpen(false)}>
+              Appearance
             </Link>
             <Link role="menuitem" href="/account" className={item} onClick={() => setOpen(false)}>
               Account settings

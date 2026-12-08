@@ -119,14 +119,14 @@ body {
 }
 
 ::selection {
-  background: rgb(240 122 42 / 0.35);
+  background: color-mix(in srgb, var(--color-brand) 35%, transparent);
 }
 
 /* Warm orange glows that keep the grey from reading flat */
 .glow-warm {
   background-image:
-    radial-gradient(60% 50% at 15% 0%, rgb(240 122 42 / 0.14), transparent 70%),
-    radial-gradient(50% 45% at 90% 100%, rgb(227 169 72 / 0.1), transparent 70%);
+    radial-gradient(60% 50% at 15% 0%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 90% 100%, color-mix(in srgb, var(--color-brand-hover) 10%, transparent), transparent 70%);
 }
 
 /* Dot-grid section background */

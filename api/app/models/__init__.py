@@ -21,6 +21,7 @@ from app.models.content import (
 )
 from app.models.history import AuditLog, Revision
 from app.models.media import Media
+from app.models.repo import ACTIVE_IMPORT, AccessToken, ImportStatus, RepoImport, RepoKind, RepoStar, Repository, TokenScope, Visibility
 from app.models.site import SiteContent
 from app.models.sync import StatSnapshot, SyncRun
 from app.models.user import ROLE_RANK, TEAM_ROLES, Bookmark, EmailVerification, Invite, ItemView, LoginAttempt, OAuthAccount, PasswordReset, Role, Session, User
@@ -30,4 +31,6 @@ __all__ = [
     "Demo", "DemoSdk", "Label", "Library", "Media", "Modality", "Model", "ModelKind", "Revision", "Role",
     "SiteContent", "Source", "StatSnapshot", "SyncRun", "Status", "Tag", "User", "ROLE_RANK", "Invite", "LoginAttempt",
     "OAuthAccount", "PasswordReset", "Session", "TEAM_ROLES", "Bookmark", "EmailVerification", "ItemView", "content_labels", "content_tags",
+    "AccessToken", "RepoKind", "RepoStar", "Repository", "TokenScope", "Visibility",
+    "ACTIVE_IMPORT", "ImportStatus", "RepoImport",
 ]

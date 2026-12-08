@@ -22,11 +22,11 @@ export default function FineTunedSection({
       />
 
       {fineTuned.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">
+        <div className="mt-5 rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
           No fine-tuned models yet.
         </div>
       ) : (
-        <ul className="mt-10 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {fineTuned.map((m) => {
             const base = m.baseModel ? byId.get(m.baseModel.toLowerCase()) : undefined;
             const top = m.benchmarks?.[0];
@@ -35,7 +35,7 @@ export default function FineTunedSection({
                 <button
                   type="button"
                   onClick={() => onSelect(m)}
-                  className="grid w-full gap-4 px-5 py-4 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center"
+                  className="grid w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center"
                 >
                   {/* Lineage: base -> fine-tune */}
                   <div className="flex min-w-0 items-center gap-3 text-sm">

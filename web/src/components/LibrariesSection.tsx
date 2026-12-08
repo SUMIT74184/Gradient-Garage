@@ -29,22 +29,22 @@ export default function LibrariesSection({
       {libraries.length === 0 ? (
         <EmptyState>The Toolkit is empty. Add a library in src/data/libraries.ts.</EmptyState>
       ) : (
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {libraries.map((lib) => (
             <article
               key={lib.id}
-              className="group relative flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2"
+              className="group relative flex flex-col rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2"
             >
               {/* Whole card opens the drawer; the copy box sits above this layer */}
               <button
                 type="button"
                 onClick={() => onSelect({ type: "library", item: lib })}
                 aria-label={`Open ${lib.name}`}
-                className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-brand"
+                className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
               />
               <div className="pointer-events-none flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="truncate font-mono text-lg font-semibold text-fg group-hover:text-brand-hover">
+                  <h3 className="truncate font-mono text-base font-semibold text-fg group-hover:text-brand-hover">
                     {lib.name}
                   </h3>
                   <div className="mt-1 flex items-center gap-3">

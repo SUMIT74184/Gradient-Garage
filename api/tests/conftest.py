@@ -8,7 +8,12 @@ import tempfile  # noqa: E402
 
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="gg-media-")
 os.environ["OUTBOX_DIR"] = OUTBOX = tempfile.mkdtemp(prefix="gg-outbox-")
+os.environ["REPOS_DIR"] = tempfile.mkdtemp(prefix="gg-repos-")
+os.environ["REPO_MAX_FILE_MB"] = "1"
 os.environ["SMTP_HOST"] = ""
+# Imports: tests run jobs directly (no worker thread) and read from the local test git server
+os.environ["IMPORT_WORKER"] = "false"
+os.environ["IMPORT_ALLOW_LOCAL"] = "true"
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

@@ -86,7 +86,7 @@ export default function DatasetsSection({
       ) : (
         <>
           {modalities.length > 1 && (
-            <div className="mt-10 flex flex-wrap justify-center gap-2">
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
               <button type="button" onClick={() => setModality("all")} className={chip(modality === "all")}>
                 All
               </button>
@@ -98,7 +98,7 @@ export default function DatasetsSection({
             </div>
           )}
 
-          <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {visible.map((d) => {
               const trained = usedBy(d);
               return (
@@ -106,18 +106,18 @@ export default function DatasetsSection({
                   <button
                     type="button"
                     onClick={() => onSelect({ type: "dataset", item: d })}
-                    className="group grid w-full gap-4 px-5 py-5 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center"
+                    className="group grid w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center"
                   >
-                    <div className="flex min-w-0 items-center gap-4">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface-2 text-brand transition group-hover:border-brand/40">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface-2 text-brand transition group-hover:border-brand/40">
                         <ModalityIcon modality={d.modality} />
                       </span>
                       <span className="min-w-0">
                         <span className="flex min-w-0 items-center gap-2">
-                          <span className="truncate font-semibold text-fg group-hover:text-brand-hover">{d.name}</span>
+                          <span className="truncate text-sm font-semibold text-fg group-hover:text-brand-hover">{d.name}</span>
                           <StatusBadges badges={d.badges} className="shrink-0" />
                         </span>
-                        <span className="block truncate text-sm text-muted">{d.description}</span>
+                        <span className="block truncate text-[13px] text-muted">{d.description}</span>
                       </span>
                     </div>
 

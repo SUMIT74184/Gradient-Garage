@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SavedAndRecent, VerifyBanner, type LibraryEntry } from "@/components/AccountLibrary";
 import AccountSettings from "@/components/admin/AccountSettings";
+import AppearanceSettings from "@/components/AppearanceSettings";
 import DeleteAccount from "@/components/DeleteAccount";
+import UsernameForm from "@/components/profile/UsernameForm";
+import { TokensManager } from "@/components/repos/TokensManager";
+import type { AccessToken } from "@/lib/repos";
 import Footer from "@/components/Footer";
 import { MemberProvider } from "@/components/MemberProvider";
 import Navbar from "@/components/Navbar";
@@ -16,7 +20,10 @@ export const metadata: Metadata = { title: `Your account · ${site.name}`, robot
 
 async function Account({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const [user, sp] = await Promise.all([requireUser(), searchParams]);
-  const library = await adminApi<{ saved: LibraryEntry[]; recent: LibraryEntry[] }>("/auth/me/library");
+  const [library, tokens] = await Promise.all([
+    adminApi<{ saved: LibraryEntry[]; recent: LibraryEntry[] }>("/auth/me/library"),
+    adminApi<AccessToken[]>("/auth/me/tokens"),
+  ]);
   return (
     <div className="space-y-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -36,7 +43,22 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </p>
       )}
       {!user.emailVerified && <VerifyBanner email={user.email} />}
+      <section id="profile" className="scroll-mt-20 space-y-3">
+        <h2 className="display text-2xl text-fg">Public profile</h2>
+        <UsernameForm current={user.username ?? null} />
+      </section>
+      <section id="tokens" className="scroll-mt-20 space-y-3">
+        <h2 className="display text-2xl text-fg">Git access</h2>
+        <TokensManager initial={tokens} hasUsername={!!user.username} />
+      </section>
       <SavedAndRecent saved={library.saved} recent={library.recent} />
+      <section id="appearance" className="scroll-mt-20 space-y-3">
+        <div>
+          <h2 className="display text-2xl text-fg">Appearance</h2>
+          <p className="mt-1 text-sm text-muted">Choose your theme colour, background, text colour and interface size.</p>
+        </div>
+        <AppearanceSettings />
+      </section>
       <section className="space-y-6">
         <h2 className="display text-2xl text-fg">Settings</h2>
         <AccountSettings user={user} providers={providersEnabled()} />

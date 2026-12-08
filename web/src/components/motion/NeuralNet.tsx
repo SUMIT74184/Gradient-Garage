@@ -24,7 +24,7 @@ export default function NeuralNet({ className = "" }: { className?: string }) {
         <line
           key={`s${e.k}`}
           {...e}
-          stroke="#ff9a4d"
+          className="stroke-brand-hover"
           strokeWidth="1.2"
           strokeLinecap="round"
           strokeDasharray="6 58"
@@ -37,7 +37,7 @@ export default function NeuralNet({ className = "" }: { className?: string }) {
       ))}
       {nodes.flat().map((n, i) => (
         <g key={i}>
-          <circle cx={n.x} cy={n.y} r="9" fill="#f07a2a" opacity="0.12" />
+          <circle cx={n.x} cy={n.y} r="9" className="fill-brand" opacity="0.12" />
           <circle
             cx={n.x}
             cy={n.y}

@@ -27,6 +27,8 @@ class User(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_uuid)
     email: Mapped[str] = mapped_column(String(320), unique=True)
+    # Public handle for /<username> and repo URLs; chosen by the person, lowercase
+    username: Mapped[str | None] = mapped_column(String(39), unique=True)
     name: Mapped[str] = mapped_column(String(200), default="")
     role: Mapped[Role] = mapped_column(
         Enum(Role, name="user_role", values_callable=str_enum_values), default=Role.editor

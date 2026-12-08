@@ -435,6 +435,7 @@ def user_out(user: User, *, sessions: int | None = None) -> dict:
     out = {
         "id": str(user.id),
         "email": user.email,
+        "username": user.username,
         "name": user.name,
         "role": user.role.value,
         "isActive": user.is_active,

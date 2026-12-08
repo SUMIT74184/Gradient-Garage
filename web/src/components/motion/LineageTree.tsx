@@ -24,12 +24,12 @@ export default function LineageTree({
             <path
               d={d}
               fill="none"
-              stroke="#f07a2a"
+              className="stroke-brand"
               strokeWidth="1.4"
               strokeDasharray="400"
               style={{ animation: `draw-line 1.4s ${0.3 + i * 0.25}s cubic-bezier(.2,.7,.2,1) both` }}
             />
-            <rect x="190" y={y} width="162" height="28" rx="6" fill="rgb(240 122 42 / 0.1)" stroke="rgb(240 122 42 / 0.4)" />
+            <rect x="190" y={y} width="162" height="28" rx="6" className="fill-brand/10 stroke-brand/40" />
             <text x="200" y={y + 18} fill="#ffd989" fontSize="11" fontFamily="var(--font-geist-mono)">
               {c.length > 21 ? `${c.slice(0, 20)}…` : c}
             </text>

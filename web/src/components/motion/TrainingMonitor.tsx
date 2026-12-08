@@ -99,16 +99,16 @@ export default function TrainingMonitor({ models }: { models: MLModel[] }) {
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-[150px] w-full" preserveAspectRatio="none">
             <defs>
               <linearGradient id="tm-area" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#f07a2a" stopOpacity="0.35" />
-                <stop offset="1" stopColor="#f07a2a" stopOpacity="0" />
+                <stop offset="0" style={{ stopColor: "var(--color-brand)" }} stopOpacity="0.35" />
+                <stop offset="1" style={{ stopColor: "var(--color-brand)" }} stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0.25, 0.5, 0.75].map((f) => (
               <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} stroke="rgb(220 220 225 / 0.07)" strokeDasharray="3 5" />
             ))}
             <path d={area} fill="url(#tm-area)" />
-            <path d={line} fill="none" stroke="#ff9a4d" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-            <circle cx={lx} cy={ly} r="6" fill="#ff9a4d" opacity="0.25" />
+            <path d={line} fill="none" className="stroke-brand-hover" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+            <circle cx={lx} cy={ly} r="6" className="fill-brand-hover" opacity="0.25" />
             <circle cx={lx} cy={ly} r="2.5" fill="#ffd989" />
           </svg>
           <div className="mt-3 grid grid-cols-3 gap-3">

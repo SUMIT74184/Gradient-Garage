@@ -1,5 +1,17 @@
 # HTTPS certificates are issued automatically for $DOMAIN (DNS must point at this server).
 {$DOMAIN} {
-	encode zstd gzip
-	reverse_proxy web:3000
+	# git clone/fetch/push go straight to the API (the website would also forward them, but this
+	# skips a hop for large pushes): /<owner>/<repo>[.git]/{info/refs,git-upload-pack,git-receive-pack}
+	@git path_regexp git ^/([a-z0-9-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/(info/refs|git-upload-pack|git-receive-pack)$
+	handle @git {
+		rewrite * /git/{re.git.1}/{re.git.2}.git/{re.git.3}?{query}
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy web:3000
+	}
 }

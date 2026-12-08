@@ -3,6 +3,8 @@ export type Role = "owner" | "editor" | "viewer" | "member";
 export type AdminUser = {
   id: string;
   email: string;
+  /** Public handle for /<username>; null until the person picks one */
+  username?: string | null;
   name: string;
   role: Role;
   isActive: boolean;

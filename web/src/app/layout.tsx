@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import { getSiteContent } from "@/lib/content";
 import "./globals.css";
 
@@ -29,7 +30,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      // The appearance script below sets inline CSS variables on <html> before React hydrates
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applies the visitor's saved theme before first paint, so there is no flash of the default colours */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

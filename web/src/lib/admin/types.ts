@@ -36,6 +36,8 @@ export type AdminItem = ItemValues & {
   cover: { url: string; alt: string; width: number; height: number } | null;
   editedFields: string[];
   hfSyncedAt: string | null;
+  /** `owner/name` of the hosted repo linked to this item */
+  hostedRepo?: string | null;
   publishedAt: string | null;
   archivedAt: string | null;
   createdAt: string;

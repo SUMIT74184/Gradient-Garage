@@ -16,7 +16,7 @@ export default function Hero({ hub, content }: { hub: Hub; content: SiteContent 
 
   return (
     <section className="relative mx-auto mt-4 flex h-[70vh] max-h-[900px] min-h-[620px] w-full max-w-[1400px] overflow-hidden rounded-2xl border border-line bg-ink">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_0%_100%,rgb(240_122_42/0.18),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_0%_100%,color-mix(in_srgb,var(--color-brand)_18%,transparent),transparent_70%)]" />
       <HeroScenes scenes={copy.scenes} />
 
       {/* Live "product shot": slides in, faded on its left edge like the reference screenshot */}

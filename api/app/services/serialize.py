@@ -63,8 +63,17 @@ def _cover(item: ContentItem) -> dict[str, Any] | None:
     return {"url": get_storage().url(m.storage_key), "alt": m.alt, "width": m.width, "height": m.height}
 
 
+def hosted_repo(item: ContentItem) -> str | None:
+    """`owner/name` of the public repo linked to this item, if any."""
+    r = getattr(item, "linked_repo", None)
+    if r is None or r.visibility.value != "public" or not r.owner.is_active:
+        return None
+    return f"{r.owner.username}/{r.name}"
+
+
 def admin_out(item: ContentItem) -> dict[str, Any]:
     return {
+        "hostedRepo": hosted_repo(item),
         **snapshot(item),
         "cover": _cover(item),
         "id": str(item.id),
@@ -109,6 +118,7 @@ def _common(item: ContentItem) -> dict[str, Any]:
         "featured": item.featured,
         "sortOrder": item.sort_order,
         "cover": _cover(item),
+        "hostedRepo": hosted_repo(item),
     }
 
 

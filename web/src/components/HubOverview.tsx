@@ -22,20 +22,20 @@ export default function HubOverview({ hub }: { hub: Hub }) {
           key={t.type}
           href={t.href}
           style={{ "--reveal-delay": `${i * 80}ms` } as CSSProperties}
-          className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-brand/40"
+          className="group relative overflow-hidden rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-brand/10 blur-2xl transition group-hover:bg-brand/25"
           />
           <span className="relative flex items-center justify-between">
-            <span className="grid size-10 place-items-center rounded-xl border border-line bg-surface-2 text-brand">
+            <span className="grid size-8 place-items-center rounded-lg border border-line bg-surface-2 text-brand">
               <TypeIcon type={t.type} />
             </span>
             <span className="text-muted transition group-hover:translate-x-0.5 group-hover:text-brand">→</span>
           </span>
-          <span className="display relative mt-5 block text-4xl tabular-nums text-fg">{counts[t.type]}</span>
-          <span className="relative mt-1 block font-medium text-soft">{t.label}</span>
+          <span className="display relative mt-3 block text-2xl tabular-nums text-fg">{counts[t.type]}</span>
+          <span className="relative mt-0.5 block text-sm font-medium text-soft">{t.label}</span>
           <span className="relative block text-xs text-muted">{t.blurb}</span>
         </a>
       ))}
