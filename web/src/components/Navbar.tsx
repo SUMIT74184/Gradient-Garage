@@ -2,6 +2,7 @@
 
 import { OPEN_SEARCH_EVENT } from "@/components/CommandPalette";
 import AccountMenu from "@/components/AccountMenu";
+import DevNotice from "@/components/DevNotice";
 import NewMenu from "@/components/NewMenu";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { usePathname, useRouter } from "next/navigation";
@@ -40,6 +41,9 @@ export default function Navbar() {
     { href: "/people", label: "People" },
   ];
   return (
+    <>
+    {/* Scrolls away above the sticky header */}
+    <DevNotice />
     <header className="sticky top-0 z-40 h-14">
       <div className="border-b border-line bg-ink/70 backdrop-blur-lg">
         <nav className="mx-auto flex h-14 w-full max-w-[1400px] items-center px-4">
@@ -90,6 +94,7 @@ export default function Navbar() {
         </nav>
       </div>
     </header>
+    </>
   );
 }
 

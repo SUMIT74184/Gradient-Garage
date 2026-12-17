@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMember } from "@/components/MemberProvider";
 import { useSections } from "@/components/SiteContentProvider";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
-import type { Selection } from "@/lib/types";
+import type { Badge, Selection } from "@/lib/types";
 
 export type ItemType = Selection["type"];
 
@@ -131,11 +131,58 @@ const LINK_LABEL: Record<string, string> = {
   paper: "Paper",
 };
 
-/** Row of outbound links; the first one is the primary button. */
-export function LinkButtons({ links }: { links: Record<string, string | undefined> }) {
+/** True when the item is still in the pipeline: its weights, repo or app aren't public yet. */
+export const isComingSoon = (item: { badges?: Badge[] }) => !!item.badges?.includes("coming_soon");
+
+const NOTICE: Record<string, string> = {
+  checkpoint:
+    "This checkpoint is still in the training pipeline, so its weights aren't published yet. The scores and details here are a preview; the download links and code snippets will work once it ships.",
+  dataset:
+    "This dataset is still being collected and cleaned, so it isn't published yet. The details here are a preview; the download links will work once it ships.",
+  app: "This app isn't deployed yet. The live demo will open here once it's up.",
+  library:
+    "This library isn't released yet. The install command and quickstart are a preview and will work once it's published.",
+};
+
+/** Shown at the top of an unreleased item: what's here is a preview, and its links aren't live yet. */
+export function ComingSoonNotice({ what }: { what: string }) {
+  return (
+    <div role="note" className="flex gap-3 rounded-xl border border-gold-400/30 bg-gold-400/10 px-4 py-3 text-sm">
+      <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-gold-400/20 text-xs text-gold-300">
+        ◷
+      </span>
+      <p className="leading-relaxed text-gold-200">
+        <strong className="font-semibold text-gold-100">In development.</strong> {NOTICE[what] ?? NOTICE.checkpoint}
+      </p>
+    </div>
+  );
+}
+
+/** Row of outbound links; the first one is the primary button. Unreleased items show them as "Coming soon". */
+export function LinkButtons({ links, comingSoon = false }: { links: Record<string, string | undefined>; comingSoon?: boolean }) {
   const sections = useSections();
   const entries = Object.entries(links).filter(([, url]) => url) as [string, string][];
   if (!entries.length) return null;
+  if (comingSoon) {
+    return (
+      <div className="space-y-2 border-t border-line pt-6">
+        <div className="flex flex-wrap gap-2">
+          {entries.map(([name]) => (
+            <span
+              key={name}
+              aria-disabled="true"
+              title="Not published yet"
+              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-dashed border-line-strong px-4 py-2 text-sm font-semibold text-muted"
+            >
+              {(name === "demo" ? sections.demo.label : LINK_LABEL[name]) ?? name}
+              <span className="rounded bg-gold-400/15 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-gold-300">Soon</span>
+            </span>
+          ))}
+        </div>
+        <p className="text-xs text-muted">These links go live when it&apos;s published.</p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-2 border-t border-line pt-6">
       {entries.map(([name, url], i) => (

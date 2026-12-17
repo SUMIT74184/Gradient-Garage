@@ -6,12 +6,14 @@ import { ReproducibleBadge, isReproducible } from "@/components/model/EvalsPanel
 import {
   ChipList,
   CodeBlock,
+  ComingSoonNotice,
   DrawerSection,
   FactList,
   LinkButtons,
   PageColumns,
   RelatedChip,
   StatTiles,
+  isComingSoon,
 } from "@/components/ui";
 import { compareHref } from "@/lib/compare";
 import { parseParams } from "@/lib/hardware";
@@ -246,7 +248,9 @@ export default function ModelDrawer({
     </div>
   );
 
-  const links = <LinkButtons links={model.links} />;
+  const soon = isComingSoon(model);
+  const links = <LinkButtons links={model.links} comingSoon={soon} />;
+  const notice = soon && <ComingSoonNotice what="checkpoint" />;
 
   // In the drawer: jump straight to the page's deeper sections
   const page = itemHref("model", model.id);
@@ -269,13 +273,14 @@ export default function ModelDrawer({
   if (variant === "page") {
     return (
       <PageColumns
-        main={<>{description}{tryIt}{playground}{capabilities}{benchmarks}{useIt}{tags}</>}
+        main={<>{notice}{description}{!soon && tryIt}{playground}{capabilities}{benchmarks}{useIt}{tags}</>}
         side={<>{stats}{facts}{lineage}{corpus}{toolkit}{links}</>}
       />
     );
   }
   return (
     <>
+      {notice}
       {description}
       {playground}
       {stats}

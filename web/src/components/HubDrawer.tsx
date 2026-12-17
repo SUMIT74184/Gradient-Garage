@@ -15,6 +15,8 @@ import {
   PageColumns,
   RelatedChip,
   StatTiles,
+  ComingSoonNotice,
+  isComingSoon,
 } from "@/components/ui";
 import { formatCompact, formatDate, formatTask } from "@/lib/format";
 import { selectionHref } from "@/lib/itemRoutes";
@@ -61,6 +63,7 @@ export function LibraryBody({ lib, hub, onSelect, variant }: { lib: Library } & 
       variant={variant}
       main={
         <>
+          {isComingSoon(lib) && <ComingSoonNotice what="library" />}
           <Description text={lib.description} variant={variant} />
           <CopyCommand command={lib.install} />
           {variant !== "page" && <LibraryStats lib={lib} models={models.length} />}
@@ -84,7 +87,7 @@ export function LibraryBody({ lib, hub, onSelect, variant }: { lib: Library } & 
               <ModelChips models={models} onSelect={onSelect} />
             </DrawerSection>
           )}
-          <LinkButtons links={lib.links} />
+          <LinkButtons links={lib.links} comingSoon={isComingSoon(lib)} />
         </>
       }
     />
@@ -137,6 +140,7 @@ export function DatasetBody({ ds, hub, onSelect, variant }: { ds: Dataset } & Pr
       variant={variant}
       main={
         <>
+          {isComingSoon(ds) && <ComingSoonNotice what="dataset" />}
           <Description text={ds.description} variant={variant} />
           <CodeBlock
             code={`from datasets import load_dataset
@@ -167,7 +171,7 @@ print(ds)`}
               <ModelChips models={models} onSelect={onSelect} />
             </DrawerSection>
           )}
-          <LinkButtons links={ds.links} />
+          <LinkButtons links={ds.links} comingSoon={isComingSoon(ds)} />
         </>
       }
     />
@@ -178,13 +182,23 @@ export function DemoBody({ demo, hub, onSelect, variant }: { demo: Demo } & Prop
   const [live, setLive] = useState(false);
   const models = findModels(hub, demo.models);
   const page = variant === "page";
+  const soon = isComingSoon(demo);
   return (
     <Layout
       variant={variant}
       main={
         <>
+          {soon && <ComingSoonNotice what="app" />}
           <Description text={demo.description} variant={variant} />
-          {demo.embedUrl ? (
+          {soon ? (
+            <div className={`dot-bg relative grid w-full place-items-center overflow-hidden rounded-xl border border-dashed border-line-strong bg-surface-2 ${page ? "h-80" : "h-56"}`}>
+              <span className="flex flex-col items-center gap-3 text-center">
+                <span className="text-5xl opacity-60 grayscale">{demo.emoji ?? "▶"}</span>
+                <span className="rounded-full border border-gold-400/30 bg-gold-400/10 px-4 py-1.5 text-sm font-semibold text-gold-300">Coming soon</span>
+                <span className="max-w-xs text-[11px] text-muted">The live app opens here once it&apos;s deployed</span>
+              </span>
+            </div>
+          ) : demo.embedUrl ? (
             live ? (
               <iframe
                 src={demo.embedUrl}
@@ -233,7 +247,7 @@ export function DemoBody({ demo, hub, onSelect, variant }: { demo: Demo } & Prop
               <ModelChips models={models} onSelect={onSelect} />
             </DrawerSection>
           )}
-          <LinkButtons links={{ demo: demo.url }} />
+          <LinkButtons links={{ demo: demo.url }} comingSoon={soon} />
         </>
       }
     />
