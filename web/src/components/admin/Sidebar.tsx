@@ -87,6 +87,12 @@ export function SidebarView({ pathname }: { pathname: string }) {
           </svg>
           Hugging Face sync
         </NavLink>
+        <NavLink href="/admin/lab" active={is("/admin/lab")}>
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          The Lab
+        </NavLink>
         <NavLink href="/admin/activity" active={is("/admin/activity")}>
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
             <path d="M3 12h4l3-8 4 16 3-8h4" strokeLinecap="round" strokeLinejoin="round" />

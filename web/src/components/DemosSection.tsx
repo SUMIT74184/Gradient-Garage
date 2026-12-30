@@ -7,6 +7,7 @@ import StatusBadges from "@/components/StatusBadges";
 import { SECTIONS } from "@/config/sections";
 import { EmptyState, Pill } from "@/components/ui";
 import { formatCompact, formatTask } from "@/lib/format";
+import { isPreview } from "@/lib/preview";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Demo, MLModel, Selection } from "@/lib/types";
 
@@ -80,13 +81,15 @@ export default function DemosSection({
                       {d.emoji ?? "▶"}
                     </span>
                   </span>
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-soft backdrop-blur">
-                    <span className="relative flex size-2">
-                      <span className="absolute inset-0 rounded-full bg-emerald-400 [animation:live-ping_1.8s_ease-out_infinite]" />
-                      <span className="relative size-2 rounded-full bg-emerald-400" />
+                  {!isPreview(d) && (
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-soft backdrop-blur">
+                      <span className="relative flex size-2">
+                        <span className="absolute inset-0 rounded-full bg-emerald-400 [animation:live-ping_1.8s_ease-out_infinite]" />
+                        <span className="relative size-2 rounded-full bg-emerald-400" />
+                      </span>
+                      Live
                     </span>
-                    Live
-                  </span>
+                  )}
                   <span className="absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-soft backdrop-blur">
                     {d.sdk}
                   </span>
@@ -107,20 +110,24 @@ export default function DemosSection({
                       ))}
                     </div>
                   )}
-                  <div className="mt-auto flex items-center gap-3 pt-5">
-                    <a
-                      href={d.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="pointer-events-auto relative z-10 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-fg transition hover:bg-brand-hover"
-                    >
-                      Open ↗
-                    </a>
-                    <span className="text-xs text-muted">or click to run here</span>
-                    <span className="ml-auto text-xs tabular-nums text-muted">
-                      <span className="text-gold-400">♥</span> {formatCompact(d.likes)}
-                    </span>
-                  </div>
+                  {isPreview(d) ? (
+                    <p className="mt-auto pt-5 text-sm text-muted">Opens when its model is released.</p>
+                  ) : (
+                    <div className="mt-auto flex items-center gap-3 pt-5">
+                      <a
+                        href={d.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="pointer-events-auto relative z-10 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-fg transition hover:bg-brand-hover"
+                      >
+                        Open ↗
+                      </a>
+                      <span className="text-xs text-muted">or click to run here</span>
+                      <span className="ml-auto text-xs tabular-nums text-muted">
+                        <span className="text-gold-400">♥</span> {formatCompact(d.likes)}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </article>
             );

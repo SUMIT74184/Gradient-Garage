@@ -2,6 +2,7 @@ import Link from "next/link";
 import SectionHeader from "@/components/SectionHeader";
 import { formatCompact, formatScore, formatTask } from "@/lib/format";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
+import { isPreview } from "@/lib/preview";
 import type { MLModel } from "@/lib/types";
 
 export default function FineTunedSection({
@@ -31,7 +32,7 @@ export default function FineTunedSection({
         <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {fineTuned.map((m) => {
             const base = m.baseModel ? byId.get(m.baseModel.toLowerCase()) : undefined;
-            const top = m.benchmarks?.[0];
+            const top = isPreview(m) ? undefined : m.benchmarks?.[0];
             return (
               <li key={m.id}>
                 <Link
@@ -76,7 +77,7 @@ export default function FineTunedSection({
                         </span>
                       </span>
                     )}
-                    <span className="tabular-nums">↓ {formatCompact(m.downloads)}</span>
+                    {isPreview(m) ? <span>In training</span> : <span className="tabular-nums">↓ {formatCompact(m.downloads)}</span>}
                   </div>
                 </Link>
               </li>

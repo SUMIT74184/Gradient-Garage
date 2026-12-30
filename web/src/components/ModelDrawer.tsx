@@ -12,6 +12,7 @@ import {
   LinkButtons,
   PageColumns,
   RelatedChip,
+  SampleTag,
   StatTiles,
   isComingSoon,
 } from "@/components/ui";
@@ -19,6 +20,7 @@ import { compareHref } from "@/lib/compare";
 import { parseParams } from "@/lib/hardware";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import { formatCompact, formatDate, formatScore, formatTask } from "@/lib/format";
+import { countOf, isPreview } from "@/lib/preview";
 import type { Hub, MLModel, Selection } from "@/lib/types";
 
 type SnippetTab = "transformers" | "curl";
@@ -107,8 +109,8 @@ export default function ModelDrawer({
   const stats = (
   <StatTiles
     stats={[
-      ["Downloads", formatCompact(model.downloads)],
-      ["Likes", formatCompact(model.likes)],
+      ["Downloads", countOf(model, model.downloads, formatCompact)],
+      ["Likes", countOf(model, model.likes, formatCompact)],
     ]}
   />
   );
@@ -187,7 +189,7 @@ export default function ModelDrawer({
               <span className="inline-flex items-center gap-1.5 text-soft">
                 {b.name}
                 {b.lowerIsBetter && <span className="text-muted"> · lower is better</span>}
-                {isReproducible(b) && <ReproducibleBadge compact />}
+                {isPreview(model) ? <SampleTag /> : isReproducible(b) && <ReproducibleBadge compact />}
               </span>
               <span className="font-semibold tabular-nums text-gold-300">{formatScore(b.score, b.unit)}</span>
             </div>
@@ -202,7 +204,7 @@ export default function ModelDrawer({
           </li>
         ))}
       </ul>
-      {model.benchmarks.some(isReproducible) &&
+      {!isPreview(model) && model.benchmarks.some(isReproducible) &&
         (onShowTab ? (
           <button type="button" onClick={() => onShowTab("evals")} className="mt-3 text-xs text-brand-hover hover:underline">
             How each score was measured →
@@ -220,7 +222,7 @@ export default function ModelDrawer({
     <div className="flex items-center justify-between">
       <h3 className="text-sm font-semibold text-fg">Use it</h3>
       <div className="flex gap-1 rounded-lg border border-line p-0.5">
-        {(["transformers", "curl"] as SnippetTab[]).map((t) => (
+        {(["transformers", ...(model.links.huggingface ? ["curl"] : [])] as SnippetTab[]).map((t) => (
           <button
             key={t}
             type="button"

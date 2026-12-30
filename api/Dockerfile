@@ -15,13 +15,14 @@ COPY alembic ./alembic
 COPY scripts ./scripts
 COPY seed ./seed
 
-RUN useradd --system --uid 10001 gg && mkdir -p /data/media /data/repos && chown gg /data/media /data/repos
-USER gg
+COPY docker/entrypoint.sh /usr/local/bin/gg-entrypoint
+RUN useradd --system --uid 10001 --user-group gg && mkdir -p /data/media /data/repos && chown gg:gg /data/media /data/repos
+# Starts as root only to fix ownership of a mounted disk, then runs as gg (docker/entrypoint.sh)
 ENV ENV=production MEDIA_DIR=/data/media REPOS_DIR=/data/repos
 EXPOSE 8000
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/health')"
 
-# Apply migrations, then serve
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --workers 2"]
+# Apply migrations, then serve on $PORT (default 8000)
+CMD ["gg-entrypoint"]

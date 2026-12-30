@@ -7,6 +7,7 @@ An open-source hub for ML models, fine-tunes, datasets, demos and libraries, wit
 - **Public site**: Checkpoints (models and fine-tunes), Playground (demos), Corpus (datasets) and Toolkit (libraries), plus a fine-tune lineage view and a benchmark leaderboard.
 - **Checkpoint pages** at `/checkpoints/<owner>/<name>`: training reports, evals with reproducible commands, hardware and memory estimates, and live "Try it" inference through Hugging Face.
 - **Compare**: `/compare?m=<id>&m=<id>` shows up to four checkpoints side by side.
+- **The Lab** at `/lab`: live training runs, a failure log, reproduced scores, a blind test of base against fine-tune, models that run in the browser, and an Indian-language speech comparison. See [The Lab](#the-lab).
 - **Admin panel** at `/admin`: content editing with revisions, ordering, tags and labels, media library, CSV import and export, landing page and site settings, team roles, and an activity log.
 - **Hugging Face sync**: imports models from one or more Hugging Face accounts and refreshes their stats.
 - **Git repositories**: members create repos or import them from GitHub, GitLab or Hugging Face. They can clone and push over HTTP, browse files and commits, and edit or upload files in the browser.
@@ -27,10 +28,12 @@ An open-source hub for ML models, fine-tunes, datasets, demos and libraries, wit
 ├── api/                      FastAPI backend
 │   ├── app/                  routers, services, models, schemas
 │   ├── alembic/              database migrations
-│   ├── scripts/              seed, create_owner, sync
+│   ├── scripts/              seed, seed_lab, import_run, create_owner, sync
 │   ├── seed/                 sample content (JSON)
 │   └── tests/                pytest suite
 ├── web/                      Next.js site and admin panel (see web/README.md)
+├── clients/gg_live.py        streams a training run to the Lab (one file, no dependencies)
+├── examples/placenames/      two tiny models trained in this repo: data, weights, script
 ├── deploy/Caddyfile          reverse proxy for production
 ├── docs/deploy.md            production deployment guide
 ├── docker-compose.yml        local Postgres
@@ -61,6 +64,7 @@ python3 -m venv .venv
 cp .env.example .env                                        # set INTERNAL_API_SECRET
 .venv/bin/alembic upgrade head
 .venv/bin/python -m scripts.seed                            # optional: load the sample content
+.venv/bin/python -m scripts.seed_lab                        # optional: the real training runs and blind-test pairs
 .venv/bin/python -m scripts.create_owner you@example.com    # prints your owner sign-up link
 .venv/bin/uvicorn app.main:app --reload                     # http://localhost:8000/docs
 ```
@@ -113,6 +117,37 @@ git push http://localhost:3000/<user>/<repo>.git
 
 Repositories are stored in `api/repos/`, or the folder set by `REPOS_DIR`.
 
+## The Lab
+
+**Real and sample numbers.** An entry with the `coming_soon` badge is still in training. Its scores and training report are labelled "Sample" and stay out of the leaderboard, the failure log and share cards. Once a model is trained, replace its numbers with measured ones and remove the badge.
+
+**Stream a training run.** Copy `clients/gg_live.py` next to your training script, then set `GG_API_URL` (the API's address) and `GG_TOKEN` (an access token with write access from `/account#tokens`, on an Owner or Editor account).
+
+```python
+from gg_live import LiveRun
+
+run = LiveRun.start("Whisper Small Hindi, run 3", metric="WER", unit="%", lower_is_better=True, total_steps=5000)
+run.log(step, train_loss=0.42, eval_wer=31.0)
+run.note("failed", "Learning rate 1e-3 diverged after 200 steps", step=200)
+run.finish(score=18.2)
+```
+
+The run appears at `/lab/live` while it trains. Every event is also saved to a `.jsonl` file, so you can add a run later:
+
+```bash
+cd api && .venv/bin/python -m scripts.import_run path/to/run.jsonl
+```
+
+**Moderation.** In **Admin → The Lab**, accept or reject the scores people send in, add blind-test pairs, and stop or delete runs.
+
+**Badges.** `/badge/<owner>/<model>` is an SVG for a model's README. It shows how many people reproduced its scores.
+
+**The example models.** `examples/placenames/` holds two 31K-parameter models that generate place names. They train on a CPU and need only `numpy`:
+
+```bash
+python examples/placenames/run.py eval examples/placenames/weights/placenames-india.npz
+```
+
 ## Tests
 
 ```bash
@@ -126,7 +161,9 @@ cd api && .venv/bin/pytest     # uses the gg_test database created by docker com
 
 ## Deployment
 
-Production runs on a single server with Docker Compose: Postgres, the API, the website, and Caddy for HTTPS. See [docs/deploy.md](docs/deploy.md) for the steps.
+To run on Vercel (website), Render (API) and Neon (database), see [deployment.md](deployment.md).
+
+Or production runs on a single server with Docker Compose: Postgres, the API, the website, and Caddy for HTTPS. See [docs/deploy.md](docs/deploy.md) for the steps.
 
 ```bash
 cp .env.production.example .env.production   # fill in DOMAIN, POSTGRES_PASSWORD, INTERNAL_API_SECRET

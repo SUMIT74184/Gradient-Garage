@@ -87,8 +87,8 @@ def main() -> None:
                 if exists:
                     skipped += 1
                     continue
-                # The starter files are all placeholder entries; the label makes them easy to find and replace
-                if sample_label:
+                # Unreleased entries carry placeholder numbers; the label makes them easy to find and replace
+                if sample_label and "coming_soon" in data.get("badges", []):
                     data["labelIds"] = [str(sample_label.id)]
                 payload = FIELDS_BY_TYPE[t].model_validate({**data, "type": t.value})
                 item = svc.create_item(db, payload, actor)

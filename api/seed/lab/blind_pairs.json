@@ -1,0 +1,98 @@
+[
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Ra”",
+    "baseOutput": "Randa\nRastino Paranana\nRaladorg\nRa'Zonia\nRangensuei",
+    "tunedOutput": "Ramad\nRanserima\nRasapatna\nRadani\nRajytspur"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Ko”",
+    "baseOutput": "Kopucta\nKoull\nKotomo\nKonchall\nKon Xike",
+    "tunedOutput": "Korukulam\nKosara\nKothakhalli\nKouthakiva\nKottau"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Ma”",
+    "baseOutput": "Malatanda\nMalina\nMargeville\nMatrayar\nMagerouein",
+    "tunedOutput": "Mailukkud\nMajledal\nMantiganji\nMalpor\nMahatpur"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “San”",
+    "baseOutput": "Santa Maria Amenosten\nSant\nSan Ghormi\nSan Jarret\nSan Martingor",
+    "tunedOutput": "Sanakknagara\nSanganj\nSantarma\nSantanpura\nSangalapanam"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Be”",
+    "baseOutput": "Betmy\nBenetetton\nBerwey Chitlan\nBenzaker Hayan\nBelligne",
+    "tunedOutput": "Bethu\nBendramara\nBerwatpur\nBetsamanuh\nBelkundur"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Vi”",
+    "baseOutput": "Villanac\nVida-Mantro\nVilla Dos Revo\nVilavice\nVillas De La Buaudo",
+    "tunedOutput": "Virmal\nVilad\nVizhanur\nVilesandugar\nViswar"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Ch”",
+    "baseOutput": "Chenggwand\nChadl\nChurpags\nChicanov\nChoeniels",
+    "tunedOutput": "Chengavanam\nChat\nChorobat\nChhaligali\nCheria Gouli"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Pa”",
+    "baseOutput": "Parton\nPasarice\nPalang'In De Abom In Dal\nParal\nPasakramar",
+    "tunedOutput": "Parti\nPallapur\nPalaler Nazal\nPadangura\nPalaiyam"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Na”",
+    "baseOutput": "Nal Gromel\nNandagao\nNakorny\nNama\nNagigner",
+    "tunedOutput": "Nalwari\nNandamalaikam\nNarhuda\nNadangarh\nNagal"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Th”",
+    "baseOutput": "Thuistint Amra\nThryshnete\nThwystort\nThengze\nTha Chang",
+    "tunedOutput": "Tholingpur\nThana\nThiwani\nThiputur\nThiruchi"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Ba”",
+    "baseOutput": "Bayara\nBagovey-Le-Voltara\nBalymah\nBallamona\nBaganjola",
+    "tunedOutput": "Bathsan\nBarshpur\nBarri\nBarawar\nBathani"
+  },
+  {
+    "baseSlug": "gradient-garage/placenames-base",
+    "tunedSlug": "gradient-garage/placenames-india",
+    "question": "Which list sounds more like towns in India?",
+    "prompt": "Five invented town names starting with “Gu”",
+    "baseOutput": "Guanja\nGuradyein\nGualnor Huang\nGueiro\nGueiau",
+    "tunedOutput": "Gudipalla\nGuttani\nGuduppatti\nGundlamada\nGudul"
+  }
+]

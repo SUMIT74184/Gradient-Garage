@@ -26,6 +26,8 @@ import type {
 } from "@/lib/admin/types";
 import { SITE_TAG } from "@/lib/content";
 import { HUB_TAG } from "@/lib/hub";
+import { RERUNS_TAG } from "@/lib/lab";
+import type { BlindPairRow, Rerun } from "@/lib/lab-types";
 
 type ValidationIssue = { loc?: (string | number)[]; msg?: string };
 
@@ -207,4 +209,34 @@ export async function importCsv(type: ContentType, form: FormData, apply: boolea
   const q = new URLSearchParams({ type, dry_run: String(!apply) });
   // Imports create drafts and edit existing items; refresh the site only when applying
   return run(() => api<ImportPlan>(`/admin/import?${q}`, { method: "POST", body }), { revalidate: apply, reload: apply });
+}
+
+/* ---------- The Lab ---------- */
+
+export async function reviewRerun(id: string, status: "accepted" | "rejected" | "pending"): Promise<ActionResult<Rerun>> {
+  return run(() => api<Rerun>(`/admin/lab/reproductions/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify({ status }) }), { tags: [RERUNS_TAG] });
+}
+
+/** Accepts the JSON that `python examples/placenames/run.py pairs` writes: a list of pairs. */
+export async function addBlindPairs(json: string): Promise<ActionResult<{ added: number }>> {
+  let pairs: unknown;
+  try {
+    pairs = JSON.parse(json);
+  } catch {
+    return { ok: false, error: "That isn't valid JSON." };
+  }
+  if (!Array.isArray(pairs)) return { ok: false, error: "Expected a JSON list of pairs." };
+  return run(() => api<{ added: number }>("/admin/lab/pairs", { method: "POST", body: JSON.stringify({ pairs }) }), { revalidate: false });
+}
+
+export async function setBlindPairActive(id: string, active: boolean): Promise<ActionResult<BlindPairRow>> {
+  return run(() => api<BlindPairRow>(`/admin/lab/pairs/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ active }) }), { revalidate: false });
+}
+
+export async function stopRun(slug: string): Promise<ActionResult<unknown>> {
+  return run(() => api(`/admin/lab/runs/${encodeURIComponent(slug)}/stop`, { method: "POST" }), { revalidate: false });
+}
+
+export async function deleteRun(slug: string): Promise<ActionResult<unknown>> {
+  return run(() => api(`/admin/lab/runs/${encodeURIComponent(slug)}`, { method: "DELETE" }), { revalidate: false });
 }

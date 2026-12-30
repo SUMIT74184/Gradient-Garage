@@ -1,0 +1,204 @@
+{"type": "run", "startedAt": "2026-12-30T04:53:23.609530+00:00", "title": "Place Names base, learning rate 0.1", "metricName": "World perplexity", "metricUnit": "", "lowerIsBetter": true, "totalSteps": 20000, "modelSlug": "gradient-garage/placenames-base", "description": "A character-level model that learns how town names are spelled, then invents new ones. Trained on GeoNames data (CC BY 4.0) on a laptop CPU.", "hardware": "AMD Ryzen 3 5425U (CPU only, 1 thread)", "config": {"steps": 20000, "learning_rate": 0.1, "schedule": "cosine", "batch_size": 512, "context": 8, "embedding_dim": 16, "hidden_units": 192, "parameters": 31038, "optimizer": "Adam", "seed": 0, "train_names": 54022}}
+{"type": "point", "step": 1, "metrics": {"train_loss": 3.3971, "india_loss": 3.3932, "world_loss": 3.3939}, "system": {"cpu": 23.3}, "at": "2026-12-30T04:53:25.160073+00:00"}
+{"type": "point", "step": 100, "metrics": {"train_loss": 2.8103}, "system": {"cpu": 23.3}, "at": "2026-12-30T04:53:25.602470+00:00"}
+{"type": "point", "step": 200, "metrics": {"train_loss": 2.9031}, "system": {"cpu": 23.3}, "at": "2026-12-30T04:53:26.009495+00:00"}
+{"type": "point", "step": 300, "metrics": {"train_loss": 15.8628}, "system": {"cpu": 23.3}, "at": "2026-12-30T04:53:26.466859+00:00"}
+{"type": "point", "step": 400, "metrics": {"train_loss": 10.0909}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:26.899850+00:00"}
+{"type": "point", "step": 500, "metrics": {"train_loss": 4.455, "india_loss": 3.3178, "world_loss": 3.2028}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:27.541713+00:00"}
+{"type": "point", "step": 600, "metrics": {"train_loss": 2.9828}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:27.981631+00:00"}
+{"type": "point", "step": 700, "metrics": {"train_loss": 3.5721}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:28.543763+00:00"}
+{"type": "point", "step": 800, "metrics": {"train_loss": 7.002}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:29.131749+00:00"}
+{"type": "point", "step": 900, "metrics": {"train_loss": 8.2868}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:29.742177+00:00"}
+{"type": "point", "step": 1000, "metrics": {"train_loss": 5.4297, "india_loss": 4.0255, "world_loss": 4.7611}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:30.616257+00:00"}
+{"type": "point", "step": 1100, "metrics": {"train_loss": 3.2341}, "system": {"cpu": 27.5}, "at": "2026-12-30T04:53:31.217811+00:00"}
+{"type": "point", "step": 1200, "metrics": {"train_loss": 3.0867}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:31.828184+00:00"}
+{"type": "point", "step": 1300, "metrics": {"train_loss": 3.5657}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:32.423644+00:00"}
+{"type": "point", "step": 1400, "metrics": {"train_loss": 9.247}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:32.946008+00:00"}
+{"type": "point", "step": 1500, "metrics": {"train_loss": 9.5239, "india_loss": 9.3319, "world_loss": 9.8042}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:33.727140+00:00"}
+{"type": "point", "step": 1600, "metrics": {"train_loss": 9.4228}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:34.337174+00:00"}
+{"type": "point", "step": 1700, "metrics": {"train_loss": 6.4642}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:34.785964+00:00"}
+{"type": "point", "step": 1800, "metrics": {"train_loss": 5.1757}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:35.219713+00:00"}
+{"type": "point", "step": 1900, "metrics": {"train_loss": 2.9956}, "system": {"cpu": 33.3}, "at": "2026-12-30T04:53:35.731219+00:00"}
+{"type": "point", "step": 2000, "metrics": {"train_loss": 2.9226, "india_loss": 3.0096, "world_loss": 2.9311}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:36.578354+00:00"}
+{"type": "point", "step": 2100, "metrics": {"train_loss": 2.944}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:37.057115+00:00"}
+{"type": "point", "step": 2200, "metrics": {"train_loss": 3.3982}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:37.560556+00:00"}
+{"type": "point", "step": 2300, "metrics": {"train_loss": 5.2126}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:38.036869+00:00"}
+{"type": "point", "step": 2400, "metrics": {"train_loss": 8.7181}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:38.447898+00:00"}
+{"type": "point", "step": 2500, "metrics": {"train_loss": 5.6355, "india_loss": 3.778, "world_loss": 3.609}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:39.158971+00:00"}
+{"type": "point", "step": 2600, "metrics": {"train_loss": 3.7869}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:39.595840+00:00"}
+{"type": "point", "step": 2700, "metrics": {"train_loss": 5.1043}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:40.040224+00:00"}
+{"type": "point", "step": 2800, "metrics": {"train_loss": 8.6755}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:40.482828+00:00"}
+{"type": "point", "step": 2900, "metrics": {"train_loss": 6.0248}, "system": {"cpu": 42.6}, "at": "2026-12-30T04:53:40.917784+00:00"}
+{"type": "point", "step": 3000, "metrics": {"train_loss": 4.0473, "india_loss": 3.7564, "world_loss": 3.9513}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:41.699797+00:00"}
+{"type": "point", "step": 3100, "metrics": {"train_loss": 3.6145}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:42.205132+00:00"}
+{"type": "point", "step": 3200, "metrics": {"train_loss": 3.1284}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:42.733172+00:00"}
+{"type": "point", "step": 3300, "metrics": {"train_loss": 3.0912}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:43.184792+00:00"}
+{"type": "point", "step": 3400, "metrics": {"train_loss": 4.3657}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:43.650349+00:00"}
+{"type": "point", "step": 3500, "metrics": {"train_loss": 6.6684, "india_loss": 7.0187, "world_loss": 6.9758}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:44.427779+00:00"}
+{"type": "point", "step": 3600, "metrics": {"train_loss": 8.9481}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:45.077953+00:00"}
+{"type": "point", "step": 3700, "metrics": {"train_loss": 5.4797}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:45.701805+00:00"}
+{"type": "point", "step": 3800, "metrics": {"train_loss": 3.3198}, "system": {"cpu": 47.2}, "at": "2026-12-30T04:53:46.205849+00:00"}
+{"type": "point", "step": 3900, "metrics": {"train_loss": 2.9372}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:46.646577+00:00"}
+{"type": "point", "step": 4000, "metrics": {"train_loss": 2.9546, "india_loss": 2.7534, "world_loss": 2.9256}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:47.386488+00:00"}
+{"type": "point", "step": 4100, "metrics": {"train_loss": 2.9778}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:47.995747+00:00"}
+{"type": "point", "step": 4200, "metrics": {"train_loss": 6.9479}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:48.562064+00:00"}
+{"type": "point", "step": 4300, "metrics": {"train_loss": 5.9429}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:48.992716+00:00"}
+{"type": "point", "step": 4400, "metrics": {"train_loss": 4.9319}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:49.404150+00:00"}
+{"type": "point", "step": 4500, "metrics": {"train_loss": 3.9329, "india_loss": 3.2765, "world_loss": 3.4277}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:50.046073+00:00"}
+{"type": "point", "step": 4600, "metrics": {"train_loss": 3.7344}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:50.463639+00:00"}
+{"type": "point", "step": 4700, "metrics": {"train_loss": 4.1728}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:50.884084+00:00"}
+{"type": "point", "step": 4800, "metrics": {"train_loss": 5.7893}, "system": {"cpu": 52.5}, "at": "2026-12-30T04:53:51.288060+00:00"}
+{"type": "point", "step": 4900, "metrics": {"train_loss": 4.1713}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:51.689195+00:00"}
+{"type": "point", "step": 5000, "metrics": {"train_loss": 2.9592, "india_loss": 3.0234, "world_loss": 3.0497}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:52.281153+00:00"}
+{"type": "point", "step": 5100, "metrics": {"train_loss": 3.0047}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:52.680292+00:00"}
+{"type": "point", "step": 5200, "metrics": {"train_loss": 3.7817}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:53.172718+00:00"}
+{"type": "point", "step": 5300, "metrics": {"train_loss": 4.7967}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:53.742494+00:00"}
+{"type": "point", "step": 5400, "metrics": {"train_loss": 4.206}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:54.226279+00:00"}
+{"type": "point", "step": 5500, "metrics": {"train_loss": 4.3223, "india_loss": 5.1826, "world_loss": 5.1841}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:54.841999+00:00"}
+{"type": "point", "step": 5600, "metrics": {"train_loss": 5.2398}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:55.247507+00:00"}
+{"type": "point", "step": 5700, "metrics": {"train_loss": 6.7729}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:55.660330+00:00"}
+{"type": "point", "step": 5800, "metrics": {"train_loss": 4.7606}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:56.056055+00:00"}
+{"type": "point", "step": 5900, "metrics": {"train_loss": 3.1135}, "system": {"cpu": 55.3}, "at": "2026-12-30T04:53:56.452297+00:00"}
+{"type": "point", "step": 6000, "metrics": {"train_loss": 3.6389, "india_loss": 3.3482, "world_loss": 3.2678}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:57.054144+00:00"}
+{"type": "point", "step": 6100, "metrics": {"train_loss": 3.1128}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:57.468898+00:00"}
+{"type": "point", "step": 6200, "metrics": {"train_loss": 2.9699}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:57.858616+00:00"}
+{"type": "point", "step": 6300, "metrics": {"train_loss": 3.0324}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:58.235834+00:00"}
+{"type": "point", "step": 6400, "metrics": {"train_loss": 3.4263}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:58.677469+00:00"}
+{"type": "point", "step": 6500, "metrics": {"train_loss": 4.4187, "india_loss": 5.2736, "world_loss": 5.6347}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:59.328066+00:00"}
+{"type": "point", "step": 6600, "metrics": {"train_loss": 6.3519}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:53:59.718092+00:00"}
+{"type": "point", "step": 6700, "metrics": {"train_loss": 4.8155}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:54:00.110350+00:00"}
+{"type": "point", "step": 6800, "metrics": {"train_loss": 3.482}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:54:00.511050+00:00"}
+{"type": "point", "step": 6900, "metrics": {"train_loss": 3.0116}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:54:00.898160+00:00"}
+{"type": "point", "step": 7000, "metrics": {"train_loss": 3.0875, "india_loss": 3.1172, "world_loss": 2.9696}, "system": {"cpu": 58.8}, "at": "2026-12-30T04:54:01.520301+00:00"}
+{"type": "point", "step": 7100, "metrics": {"train_loss": 2.9519}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:01.935262+00:00"}
+{"type": "point", "step": 7200, "metrics": {"train_loss": 3.7338}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:02.377933+00:00"}
+{"type": "point", "step": 7300, "metrics": {"train_loss": 4.1944}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:02.777163+00:00"}
+{"type": "point", "step": 7400, "metrics": {"train_loss": 4.1125}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:03.182460+00:00"}
+{"type": "point", "step": 7500, "metrics": {"train_loss": 3.76, "india_loss": 4.4285, "world_loss": 3.992}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:03.813950+00:00"}
+{"type": "point", "step": 7600, "metrics": {"train_loss": 3.4784}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:04.217013+00:00"}
+{"type": "point", "step": 7700, "metrics": {"train_loss": 3.1138}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:04.719351+00:00"}
+{"type": "point", "step": 7800, "metrics": {"train_loss": 3.38}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:05.311725+00:00"}
+{"type": "point", "step": 7900, "metrics": {"train_loss": 3.4157}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:05.720762+00:00"}
+{"type": "point", "step": 8000, "metrics": {"train_loss": 3.6525, "india_loss": 3.7635, "world_loss": 3.5603}, "system": {"cpu": 65.1}, "at": "2026-12-30T04:54:06.357478+00:00"}
+{"type": "point", "step": 8100, "metrics": {"train_loss": 3.0593}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:06.770139+00:00"}
+{"type": "point", "step": 8200, "metrics": {"train_loss": 3.0276}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:07.292049+00:00"}
+{"type": "point", "step": 8300, "metrics": {"train_loss": 3.7684}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:07.696030+00:00"}
+{"type": "point", "step": 8400, "metrics": {"train_loss": 3.62}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:08.090080+00:00"}
+{"type": "point", "step": 8500, "metrics": {"train_loss": 3.809, "india_loss": 3.429, "world_loss": 3.2129}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:08.697442+00:00"}
+{"type": "point", "step": 8600, "metrics": {"train_loss": 2.9124}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:09.084797+00:00"}
+{"type": "point", "step": 8700, "metrics": {"train_loss": 2.9666}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:09.496616+00:00"}
+{"type": "point", "step": 8800, "metrics": {"train_loss": 2.9857}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:09.902103+00:00"}
+{"type": "point", "step": 8900, "metrics": {"train_loss": 3.6041}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:10.312278+00:00"}
+{"type": "point", "step": 9000, "metrics": {"train_loss": 3.5852, "india_loss": 2.7896, "world_loss": 2.8267}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:10.905131+00:00"}
+{"type": "point", "step": 9100, "metrics": {"train_loss": 2.9108}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:11.307905+00:00"}
+{"type": "point", "step": 9200, "metrics": {"train_loss": 3.119}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:11.721097+00:00"}
+{"type": "point", "step": 9300, "metrics": {"train_loss": 3.0354}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:12.117527+00:00"}
+{"type": "point", "step": 9400, "metrics": {"train_loss": 3.1877}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:12.547634+00:00"}
+{"type": "point", "step": 9500, "metrics": {"train_loss": 3.2903, "india_loss": 2.7277, "world_loss": 2.9148}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:13.162255+00:00"}
+{"type": "point", "step": 9600, "metrics": {"train_loss": 2.9904}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:13.693108+00:00"}
+{"type": "point", "step": 9700, "metrics": {"train_loss": 3.256}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:14.267500+00:00"}
+{"type": "point", "step": 9800, "metrics": {"train_loss": 3.6163}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:14.676377+00:00"}
+{"type": "point", "step": 9900, "metrics": {"train_loss": 2.9452}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:15.076089+00:00"}
+{"type": "point", "step": 10000, "metrics": {"train_loss": 2.8913, "india_loss": 2.8078, "world_loss": 2.9062}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:15.712634+00:00"}
+{"type": "point", "step": 10100, "metrics": {"train_loss": 2.8894}, "system": {"cpu": 69.4}, "at": "2026-12-30T04:54:16.135701+00:00"}
+{"type": "point", "step": 10200, "metrics": {"train_loss": 3.154}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:16.545863+00:00"}
+{"type": "point", "step": 10300, "metrics": {"train_loss": 3.2508}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:16.975465+00:00"}
+{"type": "point", "step": 10400, "metrics": {"train_loss": 2.8698}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:17.385657+00:00"}
+{"type": "point", "step": 10500, "metrics": {"train_loss": 2.8892, "india_loss": 2.7144, "world_loss": 2.8154}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:18.058198+00:00"}
+{"type": "point", "step": 10600, "metrics": {"train_loss": 2.9174}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:18.481445+00:00"}
+{"type": "point", "step": 10700, "metrics": {"train_loss": 2.9009}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:18.877307+00:00"}
+{"type": "point", "step": 10800, "metrics": {"train_loss": 2.9894}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:19.265891+00:00"}
+{"type": "point", "step": 10900, "metrics": {"train_loss": 2.856}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:19.661890+00:00"}
+{"type": "point", "step": 11000, "metrics": {"train_loss": 2.874, "india_loss": 2.8673, "world_loss": 2.8747}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:20.297978+00:00"}
+{"type": "point", "step": 11100, "metrics": {"train_loss": 2.8761}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:20.802285+00:00"}
+{"type": "point", "step": 11200, "metrics": {"train_loss": 3.0813}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:54:21.249681+00:00"}
+{"type": "point", "step": 11300, "metrics": {"train_loss": 2.8881}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:21.793286+00:00"}
+{"type": "point", "step": 11400, "metrics": {"train_loss": 2.8669}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:22.311926+00:00"}
+{"type": "point", "step": 11500, "metrics": {"train_loss": 2.8601, "india_loss": 2.6943, "world_loss": 2.825}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:23.004507+00:00"}
+{"type": "point", "step": 11600, "metrics": {"train_loss": 2.8345}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:23.562046+00:00"}
+{"type": "point", "step": 11700, "metrics": {"train_loss": 2.8487}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:24.101770+00:00"}
+{"type": "point", "step": 11800, "metrics": {"train_loss": 2.8493}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:24.724382+00:00"}
+{"type": "point", "step": 11900, "metrics": {"train_loss": 2.8524}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:25.310792+00:00"}
+{"type": "point", "step": 12000, "metrics": {"train_loss": 2.8369, "india_loss": 2.7008, "world_loss": 2.7716}, "system": {"cpu": 71.4}, "at": "2026-12-30T04:54:26.055263+00:00"}
+{"type": "point", "step": 12100, "metrics": {"train_loss": 2.8258}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:26.588594+00:00"}
+{"type": "point", "step": 12200, "metrics": {"train_loss": 2.8345}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:27.051223+00:00"}
+{"type": "point", "step": 12300, "metrics": {"train_loss": 2.8862}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:27.555100+00:00"}
+{"type": "point", "step": 12400, "metrics": {"train_loss": 2.8022}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:28.087691+00:00"}
+{"type": "point", "step": 12500, "metrics": {"train_loss": 2.8137, "india_loss": 2.7748, "world_loss": 2.7885}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:28.779007+00:00"}
+{"type": "point", "step": 12600, "metrics": {"train_loss": 2.8085}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:29.261486+00:00"}
+{"type": "point", "step": 12700, "metrics": {"train_loss": 2.8133}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:29.732603+00:00"}
+{"type": "point", "step": 12800, "metrics": {"train_loss": 2.8495}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:30.192849+00:00"}
+{"type": "point", "step": 12900, "metrics": {"train_loss": 2.7956}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:30.680728+00:00"}
+{"type": "point", "step": 13000, "metrics": {"train_loss": 2.8094, "india_loss": 2.7453, "world_loss": 2.7983}, "system": {"cpu": 75.7}, "at": "2026-12-30T04:54:31.417552+00:00"}
+{"type": "point", "step": 13100, "metrics": {"train_loss": 2.7705}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:32.038739+00:00"}
+{"type": "point", "step": 13200, "metrics": {"train_loss": 2.7972}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:32.653625+00:00"}
+{"type": "point", "step": 13300, "metrics": {"train_loss": 2.8036}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:33.268742+00:00"}
+{"type": "point", "step": 13400, "metrics": {"train_loss": 2.8198}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:33.871872+00:00"}
+{"type": "point", "step": 13500, "metrics": {"train_loss": 2.7779, "india_loss": 2.7155, "world_loss": 2.7792}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:34.740653+00:00"}
+{"type": "point", "step": 13600, "metrics": {"train_loss": 2.7727}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:35.205978+00:00"}
+{"type": "point", "step": 13700, "metrics": {"train_loss": 2.7765}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:35.626528+00:00"}
+{"type": "point", "step": 13800, "metrics": {"train_loss": 2.7664}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:36.052613+00:00"}
+{"type": "point", "step": 13900, "metrics": {"train_loss": 2.7701}, "system": {"cpu": 82.6}, "at": "2026-12-30T04:54:36.491538+00:00"}
+{"type": "point", "step": 14000, "metrics": {"train_loss": 2.7883, "india_loss": 2.8675, "world_loss": 2.8219}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:37.142026+00:00"}
+{"type": "point", "step": 14100, "metrics": {"train_loss": 2.7662}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:37.627434+00:00"}
+{"type": "point", "step": 14200, "metrics": {"train_loss": 2.7574}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:38.079940+00:00"}
+{"type": "point", "step": 14300, "metrics": {"train_loss": 2.7599}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:38.544367+00:00"}
+{"type": "point", "step": 14400, "metrics": {"train_loss": 2.7745}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:38.974650+00:00"}
+{"type": "point", "step": 14500, "metrics": {"train_loss": 2.7491, "india_loss": 2.8011, "world_loss": 2.7599}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:39.611446+00:00"}
+{"type": "point", "step": 14600, "metrics": {"train_loss": 2.7489}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:40.023329+00:00"}
+{"type": "point", "step": 14700, "metrics": {"train_loss": 2.7609}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:40.520609+00:00"}
+{"type": "point", "step": 14800, "metrics": {"train_loss": 2.7398}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:40.986219+00:00"}
+{"type": "point", "step": 14900, "metrics": {"train_loss": 2.7523}, "system": {"cpu": 82.0}, "at": "2026-12-30T04:54:41.485341+00:00"}
+{"type": "point", "step": 15000, "metrics": {"train_loss": 2.7296, "india_loss": 2.7758, "world_loss": 2.7745}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:42.128028+00:00"}
+{"type": "point", "step": 15100, "metrics": {"train_loss": 2.7485}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:42.556216+00:00"}
+{"type": "point", "step": 15200, "metrics": {"train_loss": 2.7433}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:42.956927+00:00"}
+{"type": "point", "step": 15300, "metrics": {"train_loss": 2.735}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:43.383762+00:00"}
+{"type": "point", "step": 15400, "metrics": {"train_loss": 2.7339}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:43.823648+00:00"}
+{"type": "point", "step": 15500, "metrics": {"train_loss": 2.7217, "india_loss": 2.7109, "world_loss": 2.7208}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:44.449173+00:00"}
+{"type": "point", "step": 15600, "metrics": {"train_loss": 2.7234}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:44.867429+00:00"}
+{"type": "point", "step": 15700, "metrics": {"train_loss": 2.726}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:45.322029+00:00"}
+{"type": "point", "step": 15800, "metrics": {"train_loss": 2.73}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:45.793385+00:00"}
+{"type": "point", "step": 15900, "metrics": {"train_loss": 2.7292}, "system": {"cpu": 81.4}, "at": "2026-12-30T04:54:46.238893+00:00"}
+{"type": "point", "step": 16000, "metrics": {"train_loss": 2.7178, "india_loss": 2.7096, "world_loss": 2.7198}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:46.919955+00:00"}
+{"type": "point", "step": 16100, "metrics": {"train_loss": 2.7163}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:47.499890+00:00"}
+{"type": "point", "step": 16200, "metrics": {"train_loss": 2.7108}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:48.076097+00:00"}
+{"type": "point", "step": 16300, "metrics": {"train_loss": 2.7222}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:48.667026+00:00"}
+{"type": "point", "step": 16400, "metrics": {"train_loss": 2.7013}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:49.234866+00:00"}
+{"type": "point", "step": 16500, "metrics": {"train_loss": 2.7046, "india_loss": 2.6792, "world_loss": 2.714}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:49.947245+00:00"}
+{"type": "point", "step": 16600, "metrics": {"train_loss": 2.7032}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:50.510274+00:00"}
+{"type": "point", "step": 16700, "metrics": {"train_loss": 2.702}, "system": {"cpu": 81.9}, "at": "2026-12-30T04:54:51.080574+00:00"}
+{"type": "point", "step": 16800, "metrics": {"train_loss": 2.6931}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:51.616054+00:00"}
+{"type": "point", "step": 16900, "metrics": {"train_loss": 2.6889}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:52.040859+00:00"}
+{"type": "point", "step": 17000, "metrics": {"train_loss": 2.6936, "india_loss": 2.7199, "world_loss": 2.7145}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:52.807570+00:00"}
+{"type": "point", "step": 17100, "metrics": {"train_loss": 2.6984}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:53.410520+00:00"}
+{"type": "point", "step": 17200, "metrics": {"train_loss": 2.6955}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:53.922551+00:00"}
+{"type": "point", "step": 17300, "metrics": {"train_loss": 2.687}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:54.346878+00:00"}
+{"type": "point", "step": 17400, "metrics": {"train_loss": 2.6912}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:54.761528+00:00"}
+{"type": "point", "step": 17500, "metrics": {"train_loss": 2.6847, "india_loss": 2.6638, "world_loss": 2.675}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:55.393380+00:00"}
+{"type": "point", "step": 17600, "metrics": {"train_loss": 2.6723}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:55.820483+00:00"}
+{"type": "point", "step": 17700, "metrics": {"train_loss": 2.6886}, "system": {"cpu": 82.4}, "at": "2026-12-30T04:54:56.259143+00:00"}
+{"type": "point", "step": 17800, "metrics": {"train_loss": 2.6799}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:56.675253+00:00"}
+{"type": "point", "step": 17900, "metrics": {"train_loss": 2.6755}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:57.096971+00:00"}
+{"type": "point", "step": 18000, "metrics": {"train_loss": 2.6795, "india_loss": 2.7126, "world_loss": 2.6794}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:57.755753+00:00"}
+{"type": "point", "step": 18100, "metrics": {"train_loss": 2.6818}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:58.171117+00:00"}
+{"type": "point", "step": 18200, "metrics": {"train_loss": 2.6833}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:58.616605+00:00"}
+{"type": "point", "step": 18300, "metrics": {"train_loss": 2.6673}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:59.043040+00:00"}
+{"type": "point", "step": 18400, "metrics": {"train_loss": 2.6712}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:54:59.468872+00:00"}
+{"type": "point", "step": 18500, "metrics": {"train_loss": 2.6825, "india_loss": 2.6746, "world_loss": 2.6766}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:55:00.107385+00:00"}
+{"type": "point", "step": 18600, "metrics": {"train_loss": 2.662}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:55:00.522255+00:00"}
+{"type": "point", "step": 18700, "metrics": {"train_loss": 2.6767}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:55:00.985598+00:00"}
+{"type": "point", "step": 18800, "metrics": {"train_loss": 2.6711}, "system": {"cpu": 79.8}, "at": "2026-12-30T04:55:01.396107+00:00"}
+{"type": "point", "step": 18900, "metrics": {"train_loss": 2.6636}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:01.796521+00:00"}
+{"type": "point", "step": 19000, "metrics": {"train_loss": 2.6814, "india_loss": 2.6397, "world_loss": 2.6621}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:02.427412+00:00"}
+{"type": "point", "step": 19100, "metrics": {"train_loss": 2.6677}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:02.873111+00:00"}
+{"type": "point", "step": 19200, "metrics": {"train_loss": 2.6639}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:03.279355+00:00"}
+{"type": "point", "step": 19300, "metrics": {"train_loss": 2.6654}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:03.696898+00:00"}
+{"type": "point", "step": 19400, "metrics": {"train_loss": 2.663}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:04.151185+00:00"}
+{"type": "point", "step": 19500, "metrics": {"train_loss": 2.6655, "india_loss": 2.6389, "world_loss": 2.6621}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:04.791956+00:00"}
+{"type": "point", "step": 19600, "metrics": {"train_loss": 2.6629}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:05.179896+00:00"}
+{"type": "point", "step": 19700, "metrics": {"train_loss": 2.6652}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:05.590354+00:00"}
+{"type": "point", "step": 19800, "metrics": {"train_loss": 2.6659}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:05.943634+00:00"}
+{"type": "point", "step": 19900, "metrics": {"train_loss": 2.663}, "system": {"cpu": 80.4}, "at": "2026-12-30T04:55:06.303580+00:00"}
+{"type": "point", "step": 20000, "metrics": {"train_loss": 2.664, "india_loss": 2.6388, "world_loss": 2.6608}, "system": {"cpu": 78.0}, "at": "2026-12-30T04:55:06.830976+00:00"}
+{"type": "note", "at": "2026-12-30T04:55:07.113771+00:00", "kind": "failed", "text": "A learning rate of 0.1 was far too high. Training loss climbed to 15.86, above where it started (3.40), and the run ended at 14.31 perplexity instead of 10.18.", "step": 300}
+{"type": "finish", "at": "2026-12-30T04:55:07.113771+00:00", "score": 14.308, "status": "finished"}

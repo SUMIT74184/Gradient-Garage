@@ -12,6 +12,7 @@ import type { Dataset } from "@/lib/types";
 export const localDatasets: Dataset[] = [
   {
     id: "sumit74184/meal-nutrition",
+    badges: ["coming_soon"],
     name: "Meal Nutrition",
     author: "sumit74184",
     description:
@@ -30,6 +31,7 @@ export const localDatasets: Dataset[] = [
   },
   {
     id: "sumit74184/gym-form-reps",
+    badges: ["coming_soon"],
     name: "Gym Form Reps",
     author: "sumit74184",
     description:
@@ -49,6 +51,7 @@ export const localDatasets: Dataset[] = [
   },
   {
     id: "sumit74184/apron-detections",
+    badges: ["coming_soon"],
     name: "Apron Detections",
     author: "sumit74184",
     description:

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TypeIcon, useTypeLabel } from "@/components/ui";
 import { SECTION_ORDER, domainOf } from "@/config/sections";
 import { formatCompact, formatTask } from "@/lib/format";
+import { isPreview } from "@/lib/preview";
 import type { Hub, Selection } from "@/lib/types";
 
 export const OPEN_SEARCH_EVENT = "ml:open-search";
@@ -16,28 +17,28 @@ function entries(hub: Hub): Entry[] {
       sel: { type: "model", item: m } as Selection,
       title: m.name,
       sub: m.id,
-      meta: `↓ ${formatCompact(m.downloads)}`,
+      meta: isPreview(m) ? "Coming soon" : `↓ ${formatCompact(m.downloads)}`,
       haystack: [m.name, m.id, m.task, domainOf(m.task), m.baseModel ?? "", ...m.tags].join(" "),
     })),
     ...hub.demos.map((d) => ({
       sel: { type: "demo", item: d } as Selection,
       title: `${d.emoji ? `${d.emoji} ` : ""}${d.name}`,
       sub: d.description,
-      meta: `♥ ${formatCompact(d.likes)}`,
+      meta: isPreview(d) ? "Coming soon" : `♥ ${formatCompact(d.likes)}`,
       haystack: [d.name, d.id, d.description, d.sdk, ...d.models, ...d.tags].join(" "),
     })),
     ...hub.datasets.map((d) => ({
       sel: { type: "dataset", item: d } as Selection,
       title: d.name,
       sub: d.id,
-      meta: `↓ ${formatCompact(d.downloads)}`,
+      meta: isPreview(d) ? "Coming soon" : `↓ ${formatCompact(d.downloads)}`,
       haystack: [d.name, d.id, d.modality, d.task ?? "", ...d.tags, ...(d.labels ?? [])].join(" "),
     })),
     ...hub.libraries.map((l) => ({
       sel: { type: "library", item: l } as Selection,
       title: l.name,
       sub: l.install,
-      meta: `★ ${formatCompact(l.stars)}`,
+      meta: isPreview(l) ? "Coming soon" : `★ ${formatCompact(l.stars)}`,
       haystack: [l.name, l.description, l.language, ...l.tags, ...(l.features ?? [])].join(" "),
     })),
   ];

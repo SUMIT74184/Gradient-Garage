@@ -1,0 +1,45 @@
+{"type": "run", "startedAt": "2026-12-30T04:55:24.831327+00:00", "title": "Place Names India fine-tune", "metricName": "India perplexity", "metricUnit": "", "lowerIsBetter": true, "totalSteps": 4000, "modelSlug": "gradient-garage/placenames-india", "description": "A character-level model that learns how town names are spelled, then invents new ones. Trained on GeoNames data (CC BY 4.0) on a laptop CPU.", "hardware": "AMD Ryzen 3 5425U (CPU only, 1 thread)", "config": {"steps": 4000, "learning_rate": 0.001, "schedule": "cosine", "batch_size": 512, "context": 8, "embedding_dim": 16, "hidden_units": 192, "parameters": 31038, "optimizer": "Adam", "seed": 0, "train_names": 6128}}
+{"type": "point", "step": 1, "metrics": {"train_loss": 2.6492, "india_loss": 2.6377, "world_loss": 2.3209}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:55:25.275182+00:00"}
+{"type": "point", "step": 100, "metrics": {"train_loss": 2.5098}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:55:25.874372+00:00"}
+{"type": "point", "step": 200, "metrics": {"train_loss": 2.2783}, "system": {"cpu": 68.9}, "at": "2026-12-30T04:55:26.490186+00:00"}
+{"type": "point", "step": 300, "metrics": {"train_loss": 2.1943}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:27.081383+00:00"}
+{"type": "point", "step": 400, "metrics": {"train_loss": 2.1388}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:27.597415+00:00"}
+{"type": "point", "step": 500, "metrics": {"train_loss": 2.099, "india_loss": 2.1375, "world_loss": 2.7376}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:28.326685+00:00"}
+{"type": "point", "step": 600, "metrics": {"train_loss": 2.0765}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:28.822215+00:00"}
+{"type": "point", "step": 700, "metrics": {"train_loss": 2.0588}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:29.385755+00:00"}
+{"type": "point", "step": 800, "metrics": {"train_loss": 2.0363}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:29.928974+00:00"}
+{"type": "point", "step": 900, "metrics": {"train_loss": 2.0328}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:30.427882+00:00"}
+{"type": "point", "step": 1000, "metrics": {"train_loss": 2.0213, "india_loss": 2.0948, "world_loss": 2.836}, "system": {"cpu": 72.4}, "at": "2026-12-30T04:55:31.292075+00:00"}
+{"type": "point", "step": 1100, "metrics": {"train_loss": 2.0025}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:31.933426+00:00"}
+{"type": "point", "step": 1200, "metrics": {"train_loss": 1.9962}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:32.406971+00:00"}
+{"type": "point", "step": 1300, "metrics": {"train_loss": 1.9844}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:32.916613+00:00"}
+{"type": "point", "step": 1400, "metrics": {"train_loss": 1.9789}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:33.518133+00:00"}
+{"type": "point", "step": 1500, "metrics": {"train_loss": 1.9637, "india_loss": 2.0755, "world_loss": 2.8816}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:34.456333+00:00"}
+{"type": "point", "step": 1600, "metrics": {"train_loss": 1.9563}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:35.037995+00:00"}
+{"type": "point", "step": 1700, "metrics": {"train_loss": 1.955}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:35.466894+00:00"}
+{"type": "point", "step": 1800, "metrics": {"train_loss": 1.943}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:35.906981+00:00"}
+{"type": "point", "step": 1900, "metrics": {"train_loss": 1.9377}, "system": {"cpu": 75.6}, "at": "2026-12-30T04:55:36.347172+00:00"}
+{"type": "point", "step": 2000, "metrics": {"train_loss": 1.9304, "india_loss": 2.0642, "world_loss": 2.8998}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:37.100262+00:00"}
+{"type": "point", "step": 2100, "metrics": {"train_loss": 1.9254}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:37.515147+00:00"}
+{"type": "point", "step": 2200, "metrics": {"train_loss": 1.9211}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:37.888211+00:00"}
+{"type": "point", "step": 2300, "metrics": {"train_loss": 1.9134}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:38.262757+00:00"}
+{"type": "point", "step": 2400, "metrics": {"train_loss": 1.923}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:38.663687+00:00"}
+{"type": "point", "step": 2500, "metrics": {"train_loss": 1.9114, "india_loss": 2.0601, "world_loss": 2.9291}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:39.212862+00:00"}
+{"type": "point", "step": 2600, "metrics": {"train_loss": 1.9115}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:39.630548+00:00"}
+{"type": "point", "step": 2700, "metrics": {"train_loss": 1.9064}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:40.023949+00:00"}
+{"type": "point", "step": 2800, "metrics": {"train_loss": 1.9022}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:40.632689+00:00"}
+{"type": "point", "step": 2900, "metrics": {"train_loss": 1.908}, "system": {"cpu": 79.6}, "at": "2026-12-30T04:55:41.200218+00:00"}
+{"type": "point", "step": 3000, "metrics": {"train_loss": 1.9069, "india_loss": 2.0574, "world_loss": 2.9395}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:41.847604+00:00"}
+{"type": "point", "step": 3100, "metrics": {"train_loss": 1.9016}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:42.210203+00:00"}
+{"type": "point", "step": 3200, "metrics": {"train_loss": 1.896}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:42.550984+00:00"}
+{"type": "point", "step": 3300, "metrics": {"train_loss": 1.8996}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:42.950204+00:00"}
+{"type": "point", "step": 3400, "metrics": {"train_loss": 1.8925}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:43.356471+00:00"}
+{"type": "point", "step": 3500, "metrics": {"train_loss": 1.897, "india_loss": 2.0554, "world_loss": 2.9411}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:43.953068+00:00"}
+{"type": "point", "step": 3600, "metrics": {"train_loss": 1.8989}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:44.360325+00:00"}
+{"type": "point", "step": 3700, "metrics": {"train_loss": 1.9003}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:44.797626+00:00"}
+{"type": "point", "step": 3800, "metrics": {"train_loss": 1.9004}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:45.310616+00:00"}
+{"type": "point", "step": 3900, "metrics": {"train_loss": 1.8914}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:45.765993+00:00"}
+{"type": "point", "step": 4000, "metrics": {"train_loss": 1.896, "india_loss": 2.0548, "world_loss": 2.9417}, "system": {"cpu": 77.2}, "at": "2026-12-30T04:55:46.543169+00:00"}
+{"type": "note", "at": "2026-12-30T04:55:46.924404+00:00", "kind": "worked", "text": "4,000 steps on Indian towns cut perplexity on held-out Indian names from 13.98 to 7.81, in 22 seconds.", "step": 4000}
+{"type": "note", "at": "2026-12-30T04:55:46.924404+00:00", "kind": "failed", "text": "It forgot the rest of the world: perplexity on world names got worse, from 10.18 to 18.95.", "step": 4000}
+{"type": "finish", "at": "2026-12-30T04:55:46.924404+00:00", "score": 7.806, "status": "finished"}

@@ -1,4 +1,4 @@
-"""Outgoing email: SMTP when configured, otherwise .eml files in the outbox folder (dev)."""
+"""Outgoing email: Resend's HTTPS API or SMTP when configured, otherwise .eml files in the outbox folder (dev)."""
 
 import logging
 import smtplib
@@ -9,6 +9,8 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from html import escape
 from pathlib import Path
+
+import httpx
 
 from app.config import get_settings
 
@@ -31,6 +33,9 @@ def _build(to: str, subject: str, text: str, html: str) -> EmailMessage:
 def send(to: str, subject: str, text: str, html: str) -> None:
     """Send now. Called from background tasks so request timing doesn't depend on it."""
     s = get_settings()
+    if s.resend_api_key:
+        _send_resend(to, subject, text, html)
+        return
     msg = _build(to, subject, text, html)
     if not s.smtp_host:
         out = Path(s.outbox_dir)
@@ -53,6 +58,21 @@ def send(to: str, subject: str, text: str, html: str) -> None:
     except Exception:
         # Never surface SMTP errors to the visitor; they can ask for the email again
         log.exception("failed to send email %r to %s", subject, to)
+
+
+def _send_resend(to: str, subject: str, text: str, html: str) -> None:
+    s = get_settings()
+    try:
+        r = httpx.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {s.resend_api_key}"},
+            json={"from": s.email_from, "to": [to], "subject": subject, "text": text, "html": html},
+            timeout=15,
+        )
+        r.raise_for_status()
+    except Exception:
+        # Same as SMTP: never surface delivery errors to the visitor
+        log.exception("failed to send email %r to %s via Resend", subject, to)
 
 
 def link(path: str) -> str:

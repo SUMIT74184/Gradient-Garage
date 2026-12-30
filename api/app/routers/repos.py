@@ -6,14 +6,14 @@ import re
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import Field
 from sqlalchemy.exc import IntegrityError
 
 from app.config import get_settings
-from app.deps import Actor, Db, Editor, Viewer
+from app.deps import Actor, Db, Editor, Viewer, require_repos_enabled
 from app.errors import Conflict, Invalid, NotFound
 from app.models import ContentItem, RepoKind, TokenScope, Visibility
 from app.schemas.content import CamelModel
@@ -115,7 +115,7 @@ def explore(
     return svc.explore(db, q=q, kind=kind, sort=sort, page=page, page_size=page_size)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_repos_enabled)])
 def create_repo(db: Db, user: Actor, payload: RepoCreate) -> dict:
     repo = svc.create(db, user, name=payload.name, kind=payload.kind, description=payload.description,
                       visibility=payload.visibility, readme=payload.readme)

@@ -5,12 +5,14 @@ import { Fragment, useState, type ReactNode } from "react";
 import { KindBadge } from "@/components/ModelCard";
 import ModelCover from "@/components/ModelCover";
 import { ReproducibleBadge, isReproducible } from "@/components/model/EvalsPanel";
+import { SampleTag } from "@/components/ui";
 import { useSections } from "@/components/SiteContentProvider";
 import { href as sectionAnchor } from "@/config/sections";
 import { MAX_COMPARE, compareHref } from "@/lib/compare";
 import { formatCompact, formatDate, formatScore, formatTask } from "@/lib/format";
 import { formatGB, inferenceGB, parseParams, smallestGpu } from "@/lib/hardware";
 import { itemHref } from "@/lib/itemRoutes";
+import { countOf, isPreview } from "@/lib/preview";
 import type { Benchmark, Hub, MLModel } from "@/lib/types";
 
 type Row = { label: string; cells: ReactNode[]; /** comparable text per column, to spot rows that differ */ keys: string[] };
@@ -29,7 +31,8 @@ function benchRow(name: string, models: MLModel[]): Row {
   const found = models.map((m) => findBench(m, name));
   const ref = found.find(Boolean)!;
   const lower = !!ref.lowerIsBetter;
-  const comparable = found.filter((b): b is Benchmark => !!b && b.unit === ref.unit);
+  // Sample scores are shown but never win
+  const comparable = found.filter((b, i): b is Benchmark => !!b && b.unit === ref.unit && !isPreview(models[i]));
   const best = comparable.length > 1 ? (lower ? Math.min : Math.max)(...comparable.map((b) => b.score)) : null;
   const first = found[0];
   const cells = found.map((b, i) => {
@@ -39,15 +42,17 @@ function benchRow(name: string, models: MLModel[]): Row {
           —
         </span>
       );
-    const d = i > 0 && first && first.unit === b.unit ? b.score - first.score : null;
+    const sample = isPreview(models[i]);
+    const d = i > 0 && first && first.unit === b.unit && !sample && !isPreview(models[0]) ? b.score - first.score : null;
     const better = d !== null && (lower ? d < 0 : d > 0);
     return (
       <span key={i} className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-semibold tabular-nums text-gold-300">{formatScore(b.score, b.unit)}</span>
-        {best !== null && b.score === best && b.unit === ref.unit && (
+        {sample && <SampleTag />}
+        {best !== null && !sample && b.score === best && b.unit === ref.unit && (
           <span className="rounded border border-gold-400/40 bg-gold-400/10 px-1.5 py-px text-[10px] font-medium text-gold-300">Best</span>
         )}
-        {isReproducible(b) && <ReproducibleBadge compact />}
+        {!sample && isReproducible(b) && <ReproducibleBadge compact />}
         {d !== null && Math.abs(d) > 1e-9 && (
           <span className={`text-xs tabular-nums ${better ? "text-emerald-300" : "text-red-300"}`}>
             <span aria-hidden="true">{better ? "▲" : "▼"}</span> {d > 0 ? "+" : "−"}
@@ -137,8 +142,8 @@ export default function ComparePage({ hub, initial }: { hub: Hub; initial: strin
         ),
         row("License", models, (m) => m.license),
         row("Framework", models, (m) => m.library ?? "—"),
-        row("Downloads", models, (m) => formatCompact(m.downloads)),
-        row("Likes", models, (m) => formatCompact(m.likes)),
+        row("Downloads", models, (m) => countOf(m, m.downloads, formatCompact)),
+        row("Likes", models, (m) => countOf(m, m.likes, formatCompact)),
         row("Updated", models, (m) => formatDate(m.updatedAt)),
       ],
     },
@@ -150,8 +155,8 @@ export default function ComparePage({ hub, initial }: { hub: Hub; initial: strin
             rows: [
               row("Method", models, (m) => m.training?.method ?? "—"),
               row("Hardware", models, (m) => m.training?.hardware ?? "—"),
-              row("GPU hours", models, (m) => (m.training?.gpuHours !== undefined ? formatCompact(m.training.gpuHours) : "—")),
-              row("Est. cost", models, (m) => usd(m.training?.costUsd) || "—"),
+              row("GPU hours", models, (m) => (m.training?.gpuHours !== undefined && !isPreview(m) ? formatCompact(m.training.gpuHours) : "—")),
+              row("Est. cost", models, (m) => (!isPreview(m) && usd(m.training?.costUsd)) || "—"),
               row("Data", models, (m) => m.training?.dataMix?.map((d) => `${d.name} (${d.share}%)`).join(", ") || m.datasets?.join(", ") || "—"),
             ],
           },
@@ -233,7 +238,7 @@ export default function ComparePage({ hub, initial }: { hub: Hub; initial: strin
       {models.length < 2 && <Suggestions hub={hub} onPick={update} />}
 
       {models.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="relative overflow-x-auto rounded-xl border border-line">
           {/* Fixed layout: every checkpoint gets an equal column */}
           <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 176 + models.length * 240 }}>
             <thead>
@@ -243,6 +248,9 @@ export default function ComparePage({ hub, initial }: { hub: Hub; initial: strin
                   <th key={m.id} scope="col" className="border-l border-line p-3 text-left font-normal">
                     <Link href={itemHref("model", m.id)} className="group block">
                       <ModelCover model={m} className="aspect-[25/6] w-full" />
+                      {isPreview(m) && (
+                        <span className="mt-2 block text-xs text-gold-300">In training: scores and training details are samples</span>
+                      )}
                       <span className="mt-2 block font-semibold text-fg group-hover:text-brand-hover">{m.name}</span>
                       <span className="block truncate font-mono text-xs text-muted">{m.id}</span>
                     </Link>

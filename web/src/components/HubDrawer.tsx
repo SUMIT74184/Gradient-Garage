@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { formatCompact, formatDate, formatTask } from "@/lib/format";
 import { selectionHref } from "@/lib/itemRoutes";
+import { countOf } from "@/lib/preview";
 import type { Dataset, Demo, Hub, Library, MLModel, Selection } from "@/lib/types";
 
 /** "drawer" stacks everything in one column; "page" (the item's own page) adds a sidebar. */
@@ -99,7 +100,7 @@ function LibraryStats({ lib, models }: { lib: Library; models: number }) {
     <>
       <StatTiles
         stats={[
-          ["Stars", formatCompact(lib.stars)],
+          ["Stars", countOf(lib, lib.stars, formatCompact)],
           ["Version", lib.version ? `v${lib.version}` : "—"],
           ["Used by", `${models}`],
         ]}
@@ -120,8 +121,8 @@ export function DatasetBody({ ds, hub, onSelect, variant }: { ds: Dataset } & Pr
     <>
       <StatTiles
         stats={[
-          ["Downloads", formatCompact(ds.downloads)],
-          ["Likes", formatCompact(ds.likes)],
+          ["Downloads", countOf(ds, ds.downloads, formatCompact)],
+          ["Likes", countOf(ds, ds.likes, formatCompact)],
           ["Size", ds.size ?? "—"],
         ]}
       />
@@ -238,7 +239,7 @@ export function DemoBody({ demo, hub, onSelect, variant }: { demo: Demo } & Prop
           <FactList
             facts={[
               ["Runs on", demo.sdk === "web" ? "Web app" : `${formatTask(demo.sdk)}${demo.url.includes("huggingface.co") ? " · Hugging Face" : ""}`],
-              ["Likes", formatCompact(demo.likes)],
+              ["Likes", countOf(demo, demo.likes, formatCompact)],
               ["Updated", formatDate(demo.updatedAt)],
             ]}
           />

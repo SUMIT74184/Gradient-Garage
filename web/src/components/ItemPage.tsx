@@ -8,7 +8,7 @@ import { ItemBody, itemHeader } from "@/components/HubDrawer";
 import LibraryCover from "@/components/LibraryCover";
 import ModelCard from "@/components/ModelCard";
 import ModelCover from "@/components/ModelCover";
-import ModelTabs, { type TryItMode } from "@/components/model/ModelTabs";
+import ModelTabs, { type LabData, type TryItMode } from "@/components/model/ModelTabs";
 import { useMember } from "@/components/MemberProvider";
 import { useSections } from "@/components/SiteContentProvider";
 import StatusBadges from "@/components/StatusBadges";
@@ -81,7 +81,7 @@ function moreModels(model: MLModel, hub: Hub) {
 }
 
 /** An item's own page (/checkpoints/owner/name, /toolkit/name…): header, cover, then the details in two columns. */
-export default function ItemPage({ selection, hub, tryIt = "off" }: { selection: Selection; hub: Hub; tryIt?: TryItMode }) {
+export default function ItemPage({ selection, hub, tryIt = "off", lab }: { selection: Selection; hub: Hub; tryIt?: TryItMode; lab?: LabData }) {
   const router = useRouter();
   const sections = useSections();
   const typeLabel = useTypeLabel();
@@ -149,7 +149,7 @@ export default function ItemPage({ selection, hub, tryIt = "off" }: { selection:
 
       <div className={selection.type === "model" ? "pt-2" : "border-t border-line pt-8"}>
         {selection.type === "model" ? (
-          <ModelTabs model={selection.item} hub={hub} onSelect={go} tryIt={tryIt} />
+          <ModelTabs model={selection.item} hub={hub} onSelect={go} tryIt={tryIt} lab={lab} />
         ) : (
           <ItemBody selection={selection} hub={hub} onSelect={go} variant="page" />
         )}

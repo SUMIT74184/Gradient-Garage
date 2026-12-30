@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMember } from "@/components/MemberProvider";
 import { useSections } from "@/components/SiteContentProvider";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
-import type { Badge, Selection } from "@/lib/types";
+import { isPreview } from "@/lib/preview";
+import type { Selection } from "@/lib/types";
 
 export type ItemType = Selection["type"];
 
@@ -132,11 +133,30 @@ const LINK_LABEL: Record<string, string> = {
 };
 
 /** True when the item is still in the pipeline: its weights, repo or app aren't public yet. */
-export const isComingSoon = (item: { badges?: Badge[] }) => !!item.badges?.includes("coming_soon");
+export const isComingSoon = isPreview;
+
+/** Marks numbers that are placeholders until the model is trained and measured. */
+export function SampleTag() {
+  return (
+    <span title="Placeholder until this checkpoint is trained and measured" className="rounded border border-gold-400/30 bg-gold-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-gold-300">
+      Sample
+    </span>
+  );
+}
+
+/** Shown above a report or score table that carries sample numbers. */
+export function SampleNotice({ what }: { what: string }) {
+  return (
+    <div role="note" className="rounded-xl border border-gold-400/30 bg-gold-400/10 px-4 py-3 text-sm leading-relaxed text-gold-200">
+      <strong className="font-semibold text-gold-100">Sample numbers.</strong> This checkpoint isn&apos;t trained yet, so {what} here {what.endsWith("s") ? "are" : "is"} a
+      placeholder showing what the page will look like. Measured results replace it when the checkpoint ships.
+    </div>
+  );
+}
 
 const NOTICE: Record<string, string> = {
   checkpoint:
-    "This checkpoint is still in the training pipeline, so its weights aren't published yet. The scores and details here are a preview; the download links and code snippets will work once it ships.",
+    "This checkpoint is still in the training pipeline, so its weights aren't published yet. Any scores and training details here are samples, not measurements; the download links and code snippets will work once it ships.",
   dataset:
     "This dataset is still being collected and cleaned, so it isn't published yet. The details here are a preview; the download links will work once it ships.",
   app: "This app isn't deployed yet. The live demo will open here once it's up.",

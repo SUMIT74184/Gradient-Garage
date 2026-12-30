@@ -11,9 +11,12 @@ import Rich from "@/components/Rich";
 import { href } from "@/config/sections";
 import type { SiteContent } from "@/lib/content/defaults";
 import { itemHref } from "@/lib/itemRoutes";
+import { measuredOnly } from "@/lib/preview";
 import type { MLModel } from "@/lib/types";
 
 type WithContent = { content: SiteContent };
+
+const LOCAL_RUN = "python examples/placenames/run.py sample --prefix ra";
 
 /** Placeholders available in landing copy */
 function varsFor(content: SiteContent, models: MLModel[] = []) {
@@ -23,6 +26,7 @@ function varsFor(content: SiteContent, models: MLModel[] = []) {
     license: site.license,
     author: site.author,
     models: models.length,
+    ready: measuredOnly(models).length,
     tasks: new Set(models.map((m) => m.task)).size,
     fineTunes: models.filter((m) => m.kind === "fine-tuned").length,
   };
@@ -110,8 +114,8 @@ export function WhatIs({ models, content }: WithContent & { models: MLModel[] })
 export function TryItOut({ models, content }: WithContent & { models: MLModel[] }) {
   const copy = content.landing.tryIt;
   const vars = varsFor(content, models);
-  const first = models.find((m) => m.task === "text-generation") ?? models[0];
-  const modelId = first?.id ?? "sumit74184/model";
+  // Only offer a Hugging Face download for a model that is really there; until then, run the one in this repo
+  const released = measuredOnly(models).find((m) => m.task === "text-generation" && m.links.huggingface)?.id;
   return (
     <>
       <h2 className="display col-span-full text-center text-3xl leading-tight tracking-tight md:text-4xl xl:text-5xl" data-reveal>
@@ -137,13 +141,13 @@ export function TryItOut({ models, content }: WithContent & { models: MLModel[] 
             <span className="self-start rounded-xl border-2 border-brand/50 px-2 py-1 text-center font-mono text-sm font-bold uppercase text-brand sm:self-auto sm:content-center sm:py-0">
               Try it out
             </span>
-            <CopyCommand command={`huggingface-cli download ${modelId}`} />
+            <CopyCommand command={released ? `huggingface-cli download ${released}` : LOCAL_RUN} />
           </div>
           <p className="mt-2 px-1 text-xs text-muted">
             <Rich text={copy.note} vars={vars} code="font-mono text-fg" />
           </p>
           <div className="mt-2">
-            <TerminalDemo modelId={modelId} />
+            <TerminalDemo modelId={released} />
           </div>
         </div>
         {copy.image.credit && (
@@ -170,12 +174,15 @@ export function TryItOut({ models, content }: WithContent & { models: MLModel[] 
 export function Features({ models, content }: WithContent & { models: MLModel[] }) {
   const { site } = content;
   const vars = varsFor(content, models);
-  const fineTunes = models.filter((m) => m.kind === "fine-tuned" && m.baseModel);
+  // The cards talk about released models, so show those; before any exist, the planned ones stand in
+  const released = measuredOnly(models);
+  const pool = released.length ? released : models;
+  const fineTunes = pool.filter((m) => m.kind === "fine-tuned" && m.baseModel);
   const lineageBase = fineTunes.find((m) => fineTunes.some((f) => f !== m && f.baseModel === m.baseModel))?.baseModel
     ?? fineTunes[0]?.baseModel;
   const lineageKids = fineTunes.filter((m) => m.baseModel === lineageBase).map((m) => m.id);
-  const checkpoint = models.find((m) => m.id === lineageBase) ?? models.find((m) => m.kind === "base") ?? models[0];
-  const bars = models.flatMap((m) => {
+  const checkpoint = pool.find((m) => m.id === lineageBase) ?? pool.find((m) => m.kind === "base") ?? pool[0];
+  const bars = measuredOnly(models).flatMap((m) => {
     const score = m.benchmarks?.find((b) => b.name === "MMLU");
     return score ? [{ label: m.name, value: score.score }] : [];
   }).sort((a, b) => b.value - a.value).slice(0, 5);
@@ -259,14 +266,23 @@ export function OpenSource({ models, content }: WithContent & { models: MLModel[
         <span>
           <CountUp value={models.length} /> models
         </span>
-        <span aria-hidden="true" className="text-fg/25">·</span>
-        <span>
-          <CountUp value={downloads} compact /> downloads
-        </span>
-        <span aria-hidden="true" className="text-fg/25">·</span>
-        <span>
-          <CountUp value={likes} compact /> likes
-        </span>
+        {/* Real counts from Hugging Face; nothing is shown until there is something to count */}
+        {downloads > 0 && (
+          <>
+            <span aria-hidden="true" className="text-fg/25">·</span>
+            <span>
+              <CountUp value={downloads} compact /> downloads
+            </span>
+          </>
+        )}
+        {likes > 0 && (
+          <>
+            <span aria-hidden="true" className="text-fg/25">·</span>
+            <span>
+              <CountUp value={likes} compact /> likes
+            </span>
+          </>
+        )}
       </p>
       <p className="max-w-2xl text-base leading-relaxed text-muted lg:text-lg">
         <Rich text={copy.body} vars={varsFor(content, models)} accent="font-medium text-fg" />

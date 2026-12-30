@@ -1,6 +1,9 @@
 [
   {
     "id": "sumit74184/meal-nutrition",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "Meal Nutrition",
     "author": "sumit74184",
     "description": "Meal photos paired with portion sizes and lab-checked nutrition facts: calories, sodium, sugar, carbs, fats and protein.",
@@ -30,6 +33,9 @@
   },
   {
     "id": "sumit74184/gym-form-reps",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "Gym Form Reps",
     "author": "sumit74184",
     "description": "Short clips of squats, deadlifts and push-ups with per-frame keypoints and good / bad form labels for each rep.",
@@ -59,6 +65,9 @@
   },
   {
     "id": "sumit74184/apron-detections",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "Apron Detections",
     "author": "sumit74184",
     "description": "Airport apron and terminal frames with boxes for aircraft, ground vehicles and people, plus crowd-density maps.",

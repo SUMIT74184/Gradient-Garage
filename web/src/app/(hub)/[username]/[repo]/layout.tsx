@@ -4,12 +4,12 @@ import { CloneMenu, StarButton } from "@/components/repos/RepoControls";
 import { Avatar, KindBadge, VisibilityPill } from "@/components/repos/ui";
 import { RepoTabs } from "@/components/repos/RepoTabs";
 import { href as sectionHref } from "@/config/sections";
-import { getRepo, siteOrigin } from "@/lib/repos";
+import { getRepo, gitOrigin } from "@/lib/repos";
 
 /** Header shared by every page of a repo: name, kind, visibility, star, clone, tabs. */
 export default async function RepoLayout({ children, params }: LayoutProps<"/[username]/[repo]">) {
   const { username: owner, repo: name } = await params;
-  const [repo, origin] = await Promise.all([getRepo(owner, name), siteOrigin()]);
+  const [repo, origin] = await Promise.all([getRepo(owner, name), gitOrigin()]);
   const cloneUrl = `${origin}/${repo.fullName}.git`;
   return (
     <div className="space-y-6">

@@ -17,6 +17,12 @@ export async function siteOrigin() {
   return `${proto}://${host}`;
 }
 
+/** Base of clone/push URLs. GIT_URL points git straight at the API (e.g. https://git.example.com)
+ * when this site runs on a host with a small request-body limit, such as Vercel (4.5 MB). */
+export async function gitOrigin() {
+  return process.env.GIT_URL ? process.env.GIT_URL.replace(/\/$/, "") : siteOrigin();
+}
+
 // ---------- data ----------
 
 async function load<T>(path: string): Promise<T> {

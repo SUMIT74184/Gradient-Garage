@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# pool_pre_ping replaces connections Neon closed while the compute was suspended (scale to zero);
+# pool_recycle drops idle ones before Neon's pooler times them out.
+engine = create_engine(get_settings().database_url, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

@@ -5,7 +5,7 @@
  *
  * Text supports a small markup, rendered by <Rich>: *orange*, _dim_, ~underlined~, `code`,
  * a new line for a line break, and {placeholders} such as {name}, {license}, {author},
- * {models}, {tasks}, {fineTunes}.
+ * {models}, {ready} (released ones), {tasks}, {fineTunes}.
  */
 import { site as siteConfig } from "@/config/site";
 import type { SectionKey } from "@/config/sections";
@@ -71,7 +71,7 @@ export const DEFAULT_LANDING: Landing = {
     headlineTop: "Closed weights. More black boxes.",
     headlineBottom: "_Open the model._ Start *measuring*.",
     subtitle:
-      "{name}: an open-source hub for my checkpoints, toolkit, corpus and playground.\nWeights, training data, code and benchmarks, all public.\nPick a model, read its evals, pull it in one line.",
+      "{name}: an open-source hub for my checkpoints, toolkit, corpus and playground.\nEvery measured score comes with the command behind it, and the failed runs are published too.\nPick a model, read its evals, run it yourself.",
     primaryCta: "Browse checkpoints",
     secondaryCta: "Star on GitHub",
     scenes: [
@@ -100,13 +100,13 @@ export const DEFAULT_LANDING: Landing = {
   whatIs: {
     title: "What is *{name}*?",
     body:
-      "{name} is an open-source catalog of machine-learning models: {models} models across {tasks} tasks, {fineTunes} of them fine-tunes with their full lineage. Every entry lists its base model, training data, license and benchmark scores, plus a copy-paste snippet to run it. Weights live on Hugging Face, so you pull them straight into PyTorch, Transformers or your own stack. *No API keys*, *no paywall*, *no black boxes*. {license}-licensed, and contributions are welcome.",
-    footnote: "{models} models · Open source · {license}",
+      "{name} is an open-source catalog of machine-learning models: {models} models across {tasks} tasks, {fineTunes} of them fine-tunes with their full lineage. {ready} are trained and measured so far. The rest are still in training: they're marked Coming soon and show sample numbers until they're done. Each measured score comes with the exact command that produced it. *No API keys*, *no paywall*, *no black boxes*. {license}-licensed, and contributions are welcome.",
+    footnote: "{ready} of {models} models released · Open source · {license}",
   },
   tryIt: {
-    title: "Pull any {words} into your stack in *one line*.",
-    words: ["LLM", "fine-tune", "ViT", "Whisper", "embedder"],
-    note: "Needs Python 3.10+ and `huggingface_hub`. No GPU? Small models run fine on CPU.",
+    title: "Run a {words} in *one line*.",
+    words: ["tiny model", "fine-tune", "base model"],
+    note: "From a clone of the repository. Needs Python 3.10+ and `numpy`, no GPU.",
     blurb:
       "Instead of digging through model cards and scattered repos, you get one place that lists every model, how it was trained, how it scores, and the exact code to run it.",
     image: {
@@ -121,7 +121,7 @@ export const DEFAULT_LANDING: Landing = {
     items: [
       {
         title: "Open weights. Open data.",
-        body: "Every model ships with its weights, its training datasets and a model card. Nothing is gated behind an API, and you can fine-tune any of them further.",
+        body: "Each released model comes with its weights, its training data and a report of how it was trained. Nothing is gated behind an API, and you can fine-tune any of them further.",
         cta: "",
       },
       {
@@ -131,7 +131,7 @@ export const DEFAULT_LANDING: Landing = {
       },
       {
         title: "Benchmarks you can rerun.",
-        body: "MMLU, HellaSwag, HumanEval, WER and more, reported per model and ranked on the leaderboard. Same harness, same prompts, so the numbers compare.",
+        body: "Each measured score is published with the command that produced it. Run it yourself and send us your result: the number of people who got the same score is shown next to it.",
         cta: "Open the leaderboard",
       },
       {
@@ -143,7 +143,7 @@ export const DEFAULT_LANDING: Landing = {
   },
   openSource: {
     title: "100% Open-Source.",
-    body: "Built by *{author}* and trained in the open.\nEvery training config and eval script is published.\nNow open to the community.",
+    body: "Built by *{author}* and trained in the open.\nFor every measured model, the script, the logs and the failed runs are published.\nNow open to the community.",
     cta: "Meet the contributors →",
   },
   faq: {
@@ -154,11 +154,11 @@ export const DEFAULT_LANDING: Landing = {
       },
       {
         q: "Can I try a model before downloading it?",
-        a: "Browse the Playground for a demo that lists your model. Select Open to launch the hosted app in a new tab and try it with your own input.",
+        a: "The small ones run in your browser: open the model’s page, or In your browser in the Lab. Larger ones get a demo in the Playground when they’re released.",
       },
       {
         q: "How do I download the weights and run a checkpoint locally?",
-        a: "Follow the Hugging Face link on the model card to find the weight files. To load the checkpoint in Python, copy the example under “Use it” and install the libraries it imports.",
+        a: "Copy the example under “Use it” on the model’s page and install the libraries it imports. The Place Names weights are in the repository; models released on Hugging Face link to their files there.",
       },
       {
         q: "Where can I find the training data for a model?",
@@ -170,7 +170,7 @@ export const DEFAULT_LANDING: Landing = {
       },
       {
         q: "How are the benchmarks measured?",
-        a: "Scores come from standard harnesses (lm-eval-harness for language models, held-out test splits for vision and speech). Each model card notes the setup, so you can rerun it yourself.",
+        a: "On data the model never trained on. Open a model’s Evals tab for the exact command behind each score, and run it yourself. Models marked Coming soon show sample numbers, which stay off the leaderboard.",
       },
       {
         q: "Why does the leaderboard show different models when I switch benchmarks?",

@@ -56,7 +56,7 @@ export default function Hero({ hub, content }: { hub: Hub; content: SiteContent 
         </div>
         <p className="text-shadow-hero mt-3 w-fit text-sm text-olive">
           {S.model.label} {models.length} · {S.demo.label} {demos.length} · {S.dataset.label} {datasets.length} ·{" "}
-          {S.library.label} {libraries.length} · {formatCompact(downloads)} downloads
+          {S.library.label} {libraries.length}{downloads > 0 && ` · ${formatCompact(downloads)} downloads`}
         </p>
       </div>
     </section>

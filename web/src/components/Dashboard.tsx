@@ -13,6 +13,7 @@ import LibrariesSection from "@/components/LibrariesSection";
 import ModelCatalog from "@/components/ModelCatalog";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { findSelection, parseItemPath, selectionHref } from "@/lib/itemRoutes";
+import type { RerunSummary } from "@/lib/lab-types";
 import type { Hub, MLModel, Selection } from "@/lib/types";
 
 /**
@@ -22,7 +23,7 @@ import type { Hub, MLModel, Selection } from "@/lib/types";
  * with the native History API, so the address bar can be shared, Back closes the drawer and
  * a refresh lands on the item's full page. The home page itself never navigates away.
  */
-export default function Dashboard({ hub }: { hub: Hub }) {
+export default function Dashboard({ hub, reruns }: { hub: Hub; reruns?: RerunSummary }) {
   const pathname = usePathname();
   const { site } = useSiteContent();
   const selected = useMemo(() => {
@@ -80,15 +81,15 @@ export default function Dashboard({ hub }: { hub: Hub }) {
   return (
     <div className="relative mx-auto mt-12 w-full max-w-[1400px] space-y-16 px-4 text-sm md:px-6 lg:mt-16 lg:space-y-20 lg:px-8">
       {/* Ambient orange light behind the sections */}
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -top-40 -z-10 h-[900px] bg-[radial-gradient(45%_45%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_12%,transparent),transparent_100%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 top-[45%] -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_20%_50%,color-mix(in_srgb,var(--color-brand)_8%,transparent),transparent_100%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-x-40 -bottom-40 -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_75%_50%,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 md:-inset-x-40 -top-40 -z-10 h-[900px] bg-[radial-gradient(45%_45%_at_50%_50%,color-mix(in_srgb,var(--color-brand)_12%,transparent),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 md:-inset-x-40 top-[45%] -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_20%_50%,color-mix(in_srgb,var(--color-brand)_8%,transparent),transparent_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 md:-inset-x-40 -bottom-40 -z-10 h-[900px] bg-[radial-gradient(35%_45%_at_75%_50%,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_100%)]" />
 
       <HubOverview hub={hub} />
       <ModelCatalog models={hub.models} demoModelIds={demoModelIds} onSelect={selectModel} />
       <DemosSection demos={hub.demos} models={hub.models} onSelect={open} />
       <FineTunedSection models={hub.models} onSelect={selectModel} />
-      <Leaderboard models={hub.models} onSelect={selectModel} />
+      <Leaderboard models={hub.models} reruns={reruns} onSelect={selectModel} />
       <DatasetsSection datasets={hub.datasets} models={hub.models} onSelect={open} />
       <LibrariesSection libraries={hub.libraries} onSelect={open} />
 

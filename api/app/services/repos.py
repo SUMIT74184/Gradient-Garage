@@ -42,6 +42,8 @@ RESERVED = {
     "support", "system", "team", "terms", "tokens", "user", "users", "verify", "www", "_next",
     # Item pages (web/src/lib/itemRoutes.ts) and /compare
     "checkpoints", "playground", "corpus", "toolkit", "compare",
+    # The Lab, README badges and share images
+    "lab", "badge", "og",
 }
 
 SORTS = {

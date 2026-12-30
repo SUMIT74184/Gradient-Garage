@@ -1,0 +1,59 @@
+# Render Blueprint for the API on the FREE plan (the website runs on Vercel, the database on Neon).
+# Render dashboard → New → Blueprint → pick this repo. Values marked sync: false are asked for
+# on the first deploy. See deployment.md.
+#
+# The free plan has no persistent disk, sleeps after 15 minutes without traffic and blocks SMTP,
+# so: images are stored in Neon (MEDIA_STORAGE=database), email goes through Resend's HTTPS API,
+# and git repositories are switched off (REPOS_ENABLED=false).
+services:
+  - type: web
+    name: gradient-garage-api
+    runtime: docker
+    dockerContext: ./api
+    dockerfilePath: ./api/Dockerfile
+    # Pick the region closest to your Neon project (Neon aws-us-west-2 → oregon,
+    # aws-us-east-1/2 → virginia/ohio, aws-eu-central-1 → frankfurt, aws-ap-southeast-1 → singapore)
+    region: oregon
+    plan: free
+    healthCheckPath: /health
+    # Only rebuild when the API changes, not on website commits
+    buildFilter:
+      paths: ["api/**"]
+    envVars:
+      - key: ENV
+        value: production
+      # Neon → Connect → "Connection pooling" ON (host has -pooler)
+      - key: DATABASE_URL
+        sync: false
+      # Neon → Connect → pooling OFF (direct host); used only by migrations on start
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      # Same value as INTERNAL_API_SECRET on Vercel: python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+      - key: INTERNAL_API_SECRET
+        sync: false
+      # The website's public URL, e.g. https://your-site.vercel.app
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Email (required in production). resend.com → API Keys; EMAIL_FROM must use a domain verified in Resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      # No disk on the free plan
+      - key: MEDIA_STORAGE
+        value: database
+      - key: REPOS_ENABLED
+        value: "false"
+      # Vercel caps request bodies at 4.5 MB, and image uploads pass through the website
+      - key: MAX_UPLOAD_MB
+        value: "4"
+      # One worker fits the free instance's 512 MB
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Optional: Hugging Face sync
+      - key: HF_USERNAME
+        sync: false
+      - key: HF_TOKEN
+        sync: false

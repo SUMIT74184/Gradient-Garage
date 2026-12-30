@@ -4,7 +4,7 @@ The API validates and stores them; the defaults live in the web app
 (web/src/lib/content/defaults.ts) so there's one source for the starting copy.
 
 Text fields accept a tiny markup the site renders: *orange*, _dim_, ~underlined~, `code`,
-and placeholders like {name}, {license}, {author}, {models}, {tasks}, {fineTunes}.
+and placeholders like {name}, {license}, {author}, {models}, {ready}, {tasks}, {fineTunes}.
 """
 
 from typing import Annotated

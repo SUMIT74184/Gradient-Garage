@@ -5,26 +5,30 @@ import { useReducedMotion } from "@/components/motion/useReducedMotion";
 
 type Line = { kind: "cmd" | "out" | "accent" | "stream"; text: string };
 
+/** A real session with the model in this repository: the output below is what these commands print. */
+const LOCAL: Line[] = [
+  { kind: "cmd", text: "cd examples/placenames" },
+  { kind: "cmd", text: "python run.py eval weights/placenames-india.npz" },
+  { kind: "out", text: "India perplexity 7.806" },
+  { kind: "out", text: "World perplexity 18.947" },
+  { kind: "cmd", text: "python run.py sample weights/placenames-india.npz --prefix ra -n 6" },
+  { kind: "stream", text: "Ramad\nRanserima\nRasapatna\nRadani\nRajytspur\nRanganpur" },
+];
+
+/** For a language model released on Hugging Face. Shows the steps only, no made-up speeds or sizes. */
 function script(modelId: string): Line[] {
   return [
     { kind: "cmd", text: "pip install -U transformers accelerate" },
-    { kind: "out", text: "Successfully installed transformers accelerate" },
     { kind: "cmd", text: "python" },
     { kind: "cmd", text: ">>> from transformers import pipeline" },
     { kind: "cmd", text: `>>> pipe = pipeline("text-generation", model="${modelId}")` },
-    { kind: "out", text: "Downloading model.safetensors ━━━━━━━━━━━━━━━━━━━━ 100% 2.2 GB" },
-    { kind: "accent", text: "✓ Loaded in 3.1s on cuda:0" },
     { kind: "cmd", text: '>>> pipe("Explain attention in one sentence:")' },
-    {
-      kind: "stream",
-      text: "Attention lets every token weigh every other token, so the model can focus on what matters for the next prediction.",
-    },
   ];
 }
 
 /** Types out a short install-and-run session, then loops. */
-export default function TerminalDemo({ modelId }: { modelId: string }) {
-  const lines = useMemo(() => script(modelId), [modelId]);
+export default function TerminalDemo({ modelId }: { modelId?: string }) {
+  const lines = useMemo(() => (modelId ? script(modelId) : LOCAL), [modelId]);
   const reduced = useReducedMotion();
   const [pos, setPos] = useState({ line: 0, char: 0 });
   const ref = useRef<HTMLDivElement>(null);

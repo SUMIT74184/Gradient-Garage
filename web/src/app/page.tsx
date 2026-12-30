@@ -7,10 +7,12 @@ import Navbar from "@/components/Navbar";
 import { MemberProvider } from "@/components/MemberProvider";
 import { SiteContentProvider } from "@/components/SiteContentProvider";
 import { getSiteContent } from "@/lib/content";
+import LabStrip from "@/components/lab/LabStrip";
 import { getHub } from "@/lib/hub";
+import { getRerunSummary } from "@/lib/lab";
 
 export default async function Home() {
-  const [hub, content] = await Promise.all([getHub(), getSiteContent()]);
+  const [hub, content, reruns] = await Promise.all([getHub(), getSiteContent(), getRerunSummary()]);
   const { models } = hub;
 
   return (
@@ -27,7 +29,8 @@ export default async function Home() {
         <TryItOut models={models} content={content} />
         <Features models={models} content={content} />
       </div>
-      <Dashboard hub={hub} />
+      <LabStrip />
+      <Dashboard hub={hub} reruns={reruns} />
       <div className="mx-auto grid w-full max-w-[1400px] gap-12 px-6 md:px-12">
         <OpenSource models={models} content={content} />
         <Faq content={content} />

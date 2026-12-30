@@ -13,6 +13,7 @@ import type { Demo } from "@/lib/types";
 export const localDemos: Demo[] = [
   {
     id: "sumit74184/nutrino-demo",
+    badges: ["coming_soon"],
     name: "Snap your plate",
     description: "Upload a meal photo and get calories, macros, sugar and sodium in seconds.",
     sdk: "gradio",
@@ -26,6 +27,7 @@ export const localDemos: Demo[] = [
   },
   {
     id: "sumit74184/ex-coach",
+    badges: ["coming_soon"],
     name: "Ex form coach",
     description: "Turn on your webcam, do a few squats and get live rep counts and posture cues.",
     sdk: "gradio",
@@ -39,6 +41,7 @@ export const localDemos: Demo[] = [
   },
   {
     id: "sumit74184/nova-chat",
+    badges: ["coming_soon"],
     name: "Nova chat",
     description: "Chat with Nova 1.1B Instruct, running on a free CPU Space.",
     sdk: "gradio",

@@ -3,6 +3,7 @@ import ModelCover from "@/components/ModelCover";
 import StatusBadges from "@/components/StatusBadges";
 import { formatCompact, formatDate, formatTask } from "@/lib/format";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
+import { isPreview } from "@/lib/preview";
 import type { MLModel } from "@/lib/types";
 
 export function KindBadge({ kind }: { kind: MLModel["kind"] }) {
@@ -73,12 +74,18 @@ export default function ModelCard({
       </div>
 
       <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted">
-        <span className="tabular-nums">
-          <span className="text-gold-400">↓</span> {formatCompact(model.downloads)}
-        </span>
-        <span className="tabular-nums">
-          <span className="text-gold-400">♥</span> {formatCompact(model.likes)}
-        </span>
+        {isPreview(model) ? (
+          <span>In training</span>
+        ) : (
+          <>
+            <span className="tabular-nums">
+              <span className="text-gold-400">↓</span> {formatCompact(model.downloads)}
+            </span>
+            <span className="tabular-nums">
+              <span className="text-gold-400">♥</span> {formatCompact(model.likes)}
+            </span>
+          </>
+        )}
         <span className="ml-auto">{formatDate(model.updatedAt)}</span>
       </div>
     </Link>

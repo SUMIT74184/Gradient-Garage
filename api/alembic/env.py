@@ -22,7 +22,9 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Direct connection for DDL (Neon: DATABASE_URL_UNPOOLED); the pooled one also works if unset.
+# "%" is escaped because the ini parser would read it as interpolation.
+config.set_main_option("sqlalchemy.url", get_settings().migration_database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

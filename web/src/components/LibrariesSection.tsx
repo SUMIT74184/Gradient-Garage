@@ -10,6 +10,7 @@ import { SECTIONS } from "@/config/sections";
 import { EmptyState, LanguageDot, Pill } from "@/components/ui";
 import { formatCompact, formatDate } from "@/lib/format";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
+import { isPreview } from "@/lib/preview";
 import type { Library, Selection } from "@/lib/types";
 
 export default function LibrariesSection({
@@ -36,7 +37,7 @@ export default function LibrariesSection({
           {libraries.map((lib) => (
             <article
               key={lib.id}
-              className="group relative flex flex-col rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2"
+              className="group relative flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2"
             >
               {/* Whole card opens the drawer; the copy box sits above this layer */}
               <Link
@@ -60,9 +61,11 @@ export default function LibrariesSection({
                     <StatusBadges badges={lib.badges} />
                   </div>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-ink/40 px-2.5 py-1 text-xs tabular-nums text-gold-300">
-                  ★ {formatCompact(lib.stars)}
-                </span>
+                {!isPreview(lib) && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-ink/40 px-2.5 py-1 text-xs tabular-nums text-gold-300">
+                    ★ {formatCompact(lib.stars)}
+                  </span>
+                )}
               </div>
 
               <p className="pointer-events-none mt-3 line-clamp-2 text-sm leading-relaxed text-muted">{lib.description}</p>

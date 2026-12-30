@@ -14,6 +14,11 @@ from app.services import auth as auth_svc
 Db = Annotated[Session, Depends(get_db)]
 
 
+def require_repos_enabled() -> None:
+    if not get_settings().repos_enabled:
+        raise Forbidden("Repositories are turned off on this server")
+
+
 def bearer_token(authorization: Annotated[str | None, Header()] = None) -> str:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise auth_svc.Unauthorized("sign in required")

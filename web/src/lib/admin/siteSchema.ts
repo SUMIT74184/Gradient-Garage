@@ -88,7 +88,7 @@ export const LANDING_BLOCKS: Block[] = [
     defaultValue: DEFAULT_LANDING.whatIs,
     fields: [
       { kind: "text", key: "title", label: "Title", help: MARKUP },
-      { kind: "textarea", key: "body", label: "Body", rows: 6, help: "Also {models}, {tasks}, {fineTunes} (live counts). " + MARKUP },
+      { kind: "textarea", key: "body", label: "Body", rows: 6, help: "Also {models}, {ready} (released ones), {tasks}, {fineTunes} (live counts). " + MARKUP },
       { kind: "text", key: "footnote", label: "Footnote" },
     ],
   },

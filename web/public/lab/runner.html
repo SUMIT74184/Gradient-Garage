@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Model runner</title>
+<!-- Loaded by components/lab/OnnxDemo.tsx in an <iframe sandbox="allow-scripts">, so the third-party
+     code below runs with an opaque origin: no cookies, no storage, no access to the site. -->
+<script type="module">
+  // Opened directly, this file would run with the site's own origin; refuse to do that
+  if (self.origin !== "null") throw new Error("This page only works inside its sandboxed frame.");
+
+  const send = (m) => parent.postMessage(m, "*");
+  const LIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0";
+  const PIPELINE = { "sentence-similarity": "feature-extraction", "image-classification": "image-classification", "text-classification": "text-classification" };
+  let lib;
+  const pipes = new Map();
+
+  async function load(task, model) {
+    const key = `${task}:${model}`;
+    if (pipes.has(key)) return pipes.get(key);
+    lib ??= await import(LIB);
+    // A sandboxed frame has no Cache API; the browser's normal HTTP cache still applies
+    lib.env.useBrowserCache = false;
+    lib.env.useWasmCache = false;
+    lib.env.allowLocalModels = false;
+    const files = new Map();
+    const pipe = await lib.pipeline(PIPELINE[task], model, {
+      // 8-bit weights wreck the small image models tried here (MobileViT, MobileNet v2 and v4), so those run at full precision
+      dtype: task === "image-classification" ? "fp32" : "q8",
+      device: "wasm",
+      progress_callback: (p) => {
+        if (p.status !== "progress") return;
+        files.set(p.file, [p.loaded || 0, p.total || 0]);
+        const sum = (i) => [...files.values()].reduce((a, f) => a + f[i], 0);
+        send({ type: "progress", loaded: sum(0), total: sum(1) });
+      },
+    });
+    pipes.set(key, pipe);
+    return pipe;
+  }
+
+  addEventListener("message", async (e) => {
+    if (e.source !== parent || !PIPELINE[e.data?.task]) return;
+    const { task, model, text, others, image } = e.data;
+    try {
+      const pipe = await load(task, model);
+      send({ type: "running" });
+      const input = task === "image-classification" ? await lib.RawImage.fromBlob(new Blob([image])) : null;
+      const start = performance.now();
+      const out = {};
+      if (task === "sentence-similarity") {
+        const v = (await pipe([text, ...others], { pooling: "mean", normalize: true })).tolist();
+        out.similarity = others.map((t, i) => ({ text: t, score: v[0].reduce((a, x, k) => a + x * v[i + 1][k], 0) })).sort((a, b) => b.score - a.score);
+      } else {
+        out.labels = (await pipe(input ?? text, { top_k: 5 })).map(({ label, score }) => ({ label, score }));
+      }
+      send({ type: "result", out: { ...out, ms: performance.now() - start } });
+    } catch (err) {
+      console.error(err);
+      send({ type: "error", text: "This model couldn't run here. Your connection or browser may be blocking it." });
+    }
+  });
+  send({ type: "ready" });
+</script>

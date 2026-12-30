@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,7 +8,24 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "development"
+    # Neon: use the pooled string (host contains "-pooler") here. Plain postgres:// and
+    # postgresql:// strings, as Neon and Vercel's Neon integration give them, are accepted.
     database_url: str = "postgresql+psycopg://gg:gg@127.0.0.1:5433/gg"
+    # Neon: the direct (non-pooled) string, used by Alembic migrations. Falls back to DATABASE_URL.
+    database_url_unpooled: str = ""
+
+    @field_validator("database_url", "database_url_unpooled")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # SQLAlchemy would otherwise pick psycopg2, which isn't installed
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
+    @property
+    def migration_database_url(self) -> str:
+        return self.database_url_unpooled or self.database_url
 
     # Shared secret between the website server and this API. Required for the OAuth
     # sign-in endpoint (the website vouches for the GitHub/Google identity).
@@ -26,6 +44,9 @@ class Settings(BaseSettings):
     # "starttls" (port 587), "ssl" (port 465) or "none"
     smtp_security: str = "starttls"
     email_from: str = "Gradient Garage <no-reply@localhost>"
+    # Send through Resend's HTTPS API instead of SMTP (hosts that block SMTP ports, such as
+    # Render's free plan). Takes precedence over SMTP_HOST when set.
+    resend_api_key: str = ""
     outbox_dir: str = "outbox"
 
     # Public sign-up
@@ -42,11 +63,16 @@ class Settings(BaseSettings):
     login_max_failures: int = 5
     login_window_minutes: int = 15
 
-    # Uploaded images are stored here and served at /media/<key>
+    # Where uploaded images are kept: "local" (MEDIA_DIR on disk) or "database" (a Postgres
+    # table, for hosts without a persistent disk such as Render's free plan). Served at /media/<key>.
+    media_storage: str = "local"
     media_dir: str = "media"
     max_upload_mb: int = 10
 
-    # Git repositories (bare repos, one folder per repo id)
+    # Git repositories. Switch off on hosts without a persistent disk (Render's free plan): new
+    # repos and imports are refused, since the folders would vanish on the next restart.
+    repos_enabled: bool = True
+    # Bare repos, one folder per repo id
     repos_dir: str = "repos"
     # Largest single file allowed in a repo (push or browser upload). Bigger files wait for LFS.
     repo_max_file_mb: int = 50

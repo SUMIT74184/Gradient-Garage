@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GitHubIcon, Logo } from "@/components/Navbar";
 import { fill } from "@/components/Rich";
+import { LAB_PAGES } from "@/config/lab";
 import { href, SECTION_ORDER } from "@/config/sections";
 import type { SiteContent } from "@/lib/content/defaults";
 
@@ -13,6 +14,7 @@ export default function Footer({ content }: { content: SiteContent }) {
       title: "Catalog",
       links: SECTION_ORDER.map((key) => ({ label: sections[key].label, url: `/${href(key)}` })),
     },
+    { title: "The Lab", links: LAB_PAGES.map((p) => ({ label: p.label, url: p.href })) },
     {
       title: "Resources",
       links: [
@@ -48,7 +50,7 @@ export default function Footer({ content }: { content: SiteContent }) {
               </a>
             )}
           </div>
-          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3">
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-4">
             {groups.map(({ title, links }) => (
               <div key={title}>
                 <h2 className="mb-2 text-sm font-semibold text-fg">{title}</h2>

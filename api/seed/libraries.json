@@ -1,12 +1,15 @@
 [
   {
     "id": "posekit",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "posekit",
     "description": "Pose-estimation toolkit: keypoint smoothing, joint-angle maths, rep segmentation and form rules you can write in a few lines.",
     "language": "Python",
     "install": "pip install posekit",
     "version": "0.4.2",
-    "stars": 128,
+    "stars": 0,
     "license": "apache-2.0",
     "tags": [
       "computer-vision",
@@ -30,12 +33,15 @@
   },
   {
     "id": "evalkit",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "evalkit",
     "description": "One-command evaluation harness: runs a model on standard benchmarks and writes scores straight into this hub's leaderboard format.",
     "language": "Python",
     "install": "pip install evalkit",
     "version": "1.1.0",
-    "stars": 342,
+    "stars": 0,
     "license": "mit",
     "tags": [
       "evaluation",
@@ -63,12 +69,15 @@
   },
   {
     "id": "crowdflow",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "crowdflow",
     "description": "Crowd-density and flow estimation from CCTV: heatmaps, zone counts and congestion alerts on top of any detector.",
     "language": "Python",
     "install": "pip install crowdflow",
     "version": "0.2.0",
-    "stars": 57,
+    "stars": 0,
     "license": "apache-2.0",
     "tags": [
       "computer-vision",
@@ -91,11 +100,14 @@
   },
   {
     "id": "gradient-garage",
+    "badges": [
+      "coming_soon"
+    ],
     "name": "Gradient Garage",
     "description": "This site: an open-source hub for your models, libraries, datasets and demos.",
     "language": "TypeScript",
     "install": "npx degit sumit74184/gradient-garage my-hub",
-    "stars": 21,
+    "stars": 0,
     "license": "mit",
     "tags": [
       "nextjs",

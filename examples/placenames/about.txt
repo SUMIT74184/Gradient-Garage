@@ -1,0 +1,1 @@
+A character-level model that learns how town names are spelled, then invents new ones. Trained on GeoNames data (CC BY 4.0) on a laptop CPU.

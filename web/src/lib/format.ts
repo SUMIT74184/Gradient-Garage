@@ -13,6 +13,7 @@ export function formatTask(task: string) {
   return task.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** Percentages get one decimal; other scores keep up to three, so a re-run can be compared with them. */
 export function formatScore(score: number, unit?: string) {
-  return `${score % 1 === 0 ? score : score.toFixed(1)}${unit ?? ""}`;
+  return `${unit === "%" ? score.toFixed(score % 1 === 0 ? 0 : 1) : Number(score.toFixed(3))}${unit ?? ""}`;
 }

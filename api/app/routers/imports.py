@@ -4,10 +4,10 @@ See docs/import-plan.md for the design and its security rules."""
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from pydantic import Field
 
-from app.deps import Actor, Db
+from app.deps import Actor, Db, require_repos_enabled
 from app.models import RepoKind, Visibility
 from app.schemas.content import CamelModel
 from app.services import importer
@@ -39,7 +39,7 @@ def _no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
 
 
-@router.post("/preview")
+@router.post("/preview", dependencies=[Depends(require_repos_enabled)])
 def preview(db: Db, user: Actor, payload: PreviewIn, response: Response) -> dict:
     """Looks the repository up without copying anything: name, size, branches, default branch."""
     _no_store(response)
@@ -48,7 +48,7 @@ def preview(db: Db, user: Actor, payload: PreviewIn, response: Response) -> dict
     return out
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_repos_enabled)])
 def start(db: Db, user: Actor, payload: ImportIn, response: Response) -> dict:
     _no_store(response)
     job = importer.create_job(db, user, url=payload.url, name=payload.name, kind=payload.kind, visibility=payload.visibility,

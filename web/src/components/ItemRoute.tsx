@@ -5,6 +5,9 @@ import ItemPage from "@/components/ItemPage";
 import { getSiteContent } from "@/lib/content";
 import { getHub } from "@/lib/hub";
 import { findSelection, idFromSegments, itemHref } from "@/lib/itemRoutes";
+import { getReruns } from "@/lib/lab";
+import { isPreview } from "@/lib/preview";
+import { SITE_URL } from "@/lib/siteUrl";
 import { tryItEnabled } from "@/lib/tryIt";
 import type { Selection } from "@/lib/types";
 
@@ -23,11 +26,14 @@ export async function itemMetadata(type: ItemType, params: Params): Promise<Meta
   if (!selection) return { title: `Not found · ${site.name}`, robots: { index: false } };
   const { item } = selection;
   const title = `${item.name} · ${site.name}`;
+  // Checkpoints get their own share card; the other pages use the site's
+  const image = type === "model" ? `/og/model/${item.id}` : "/og";
   return {
     title,
     description: item.description,
     alternates: { canonical: itemHref(type, item.id) },
-    openGraph: { title, description: item.description, siteName: site.name, type: "website" },
+    openGraph: { title, description: item.description, siteName: site.name, type: "website", images: [{ url: image, width: 1200, height: 630, alt: item.name }] },
+    twitter: { card: "summary_large_image", title, description: item.description, images: [image] },
   };
 }
 
@@ -45,7 +51,8 @@ async function Item({ type, params }: { type: ItemType; params: Params }) {
   if (!selection) notFound();
   // Without a token, "Try it" is hidden; in development a note says how to switch it on
   const tryIt = tryItEnabled() ? "on" : process.env.NODE_ENV === "development" ? "setup" : "off";
-  return <ItemPage selection={selection} hub={hub} tryIt={tryIt} />;
+  const lab = selection.type === "model" && !isPreview(selection.item) ? { reruns: await getReruns(selection.item.id), siteUrl: SITE_URL } : undefined;
+  return <ItemPage selection={selection} hub={hub} tryIt={tryIt} lab={lab} />;
 }
 
 function ItemSkeleton() {

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import LineChart, { SERIES_COLORS } from "@/components/model/LineChart";
-import { CodeBlock, DrawerSection, FactList, StatTiles } from "@/components/ui";
+import { CodeBlock, DrawerSection, FactList, SampleNotice, StatTiles } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import type { TrainingReport } from "@/lib/types";
 
 const usd = (n: number) => (n === 0 ? "$0" : n >= 1000 ? `$${new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n)}` : `$${n.toLocaleString("en")}`);
+const duration = (h: number) => (h >= 1 ? `${hours(h)} h` : h * 60 >= 3 ? `${Math.round(h * 60)} min` : `${Math.max(1, Math.round(h * 3600))} s`);
 const hours = (n: number) => (n >= 1000 ? new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n) : n.toLocaleString("en"));
 
 const FINDING = {
@@ -81,14 +82,15 @@ function Hyperparameters({ params }: { params: Record<string, string | number | 
 }
 
 /** "How it was trained": cost and hardware, curves, data mix, hyperparameters, findings, how to reproduce. */
-export default function TrainingPanel({ report }: { report: TrainingReport }) {
+export default function TrainingPanel({ report, sample }: { report: TrainingReport; sample?: boolean }) {
   const tiles: [string, string][] = [];
   if (report.gpuHours !== undefined) tiles.push(["GPU hours", hours(report.gpuHours)]);
-  if (report.wallClockHours !== undefined) tiles.push(["Wall clock", `${hours(report.wallClockHours)} h`]);
+  if (report.wallClockHours !== undefined) tiles.push(["Wall clock", duration(report.wallClockHours)]);
   if (report.costUsd !== undefined) tiles.push(["Est. cost", usd(report.costUsd)]);
 
   return (
     <div className="space-y-10">
+      {sample && <SampleNotice what="the training report" />}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {report.summary && <p className="text-base leading-relaxed text-soft">{report.summary}</p>}

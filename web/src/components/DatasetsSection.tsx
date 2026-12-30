@@ -8,6 +8,7 @@ import StatusBadges from "@/components/StatusBadges";
 import { SECTIONS } from "@/config/sections";
 import { EmptyState, Pill } from "@/components/ui";
 import { formatCompact, formatTask } from "@/lib/format";
+import { isPreview } from "@/lib/preview";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
 import type { Dataset, MLModel, Modality, Selection } from "@/lib/types";
 
@@ -137,7 +138,13 @@ export default function DatasetsSection({
                     <div className="flex items-center gap-5 text-xs text-muted md:justify-end">
                       <span>{d.license}</span>
                       <span className="tabular-nums">
-                        <span className="text-gold-400">↓</span> {formatCompact(d.downloads)}
+                        {isPreview(d) ? (
+                          "Coming soon"
+                        ) : (
+                          <>
+                            <span className="text-gold-400">↓</span> {formatCompact(d.downloads)}
+                          </>
+                        )}
                       </span>
                     </div>
                   </Link>

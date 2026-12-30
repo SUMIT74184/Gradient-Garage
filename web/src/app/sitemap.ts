@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { api, API_URL } from "@/lib/api";
+import { LAB_PAGES } from "@/config/lab";
 import { getHub } from "@/lib/hub";
 import { itemHref } from "@/lib/itemRoutes";
 import type { RepoList } from "@/lib/repos-shared";
@@ -30,6 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/explore`, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/people`, changeFrequency: "weekly", priority: 0.4 },
+    { url: `${SITE_URL}/lab`, changeFrequency: "daily", priority: 0.8 },
+    ...LAB_PAGES.map((p) => ({ url: SITE_URL + p.href, changeFrequency: "daily" as const, priority: 0.7 })),
   ];
 
   try {

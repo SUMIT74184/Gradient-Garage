@@ -6,11 +6,18 @@ import EvalsPanel, { isReproducible } from "@/components/model/EvalsPanel";
 import HardwarePanel from "@/components/model/HardwarePanel";
 import TrainingPanel from "@/components/model/TrainingPanel";
 import TryIt from "@/components/model/TryIt";
+import OnnxDemo from "@/components/lab/OnnxDemo";
+import PlaceNamesDemo from "@/components/lab/PlaceNamesDemo";
+import { browserEngine, type BrowserTask } from "@/config/browserModels";
 import { parseParams } from "@/lib/hardware";
+import type { Reruns } from "@/lib/lab-types";
+import { isPreview } from "@/lib/preview";
 import { canTry } from "@/lib/tryIt";
 import type { Hub, MLModel, Selection } from "@/lib/types";
 
 export type TryItMode = "on" | "setup" | "off";
+/** What the Evals tab needs from the Lab; absent for checkpoints still in training */
+export type LabData = { reruns: Reruns | null; siteUrl: string };
 type Tab = "overview" | "training" | "evals" | "hardware";
 
 /** The URL hash, kept in sync with the tabs (replaceState + a synthetic hashchange, so no history spam). */
@@ -26,17 +33,19 @@ export default function ModelTabs({
   hub,
   onSelect,
   tryIt,
+  lab,
 }: {
   model: MLModel;
   hub: Hub;
   onSelect: (s: Selection) => void;
   tryIt: TryItMode;
+  lab?: LabData;
 }) {
   const benches = model.benchmarks ?? [];
   const tabs: { id: Tab; label: string; count?: string }[] = [
     { id: "overview", label: "Overview" },
     ...(model.training ? [{ id: "training" as const, label: "Training" }] : []),
-    ...(benches.length ? [{ id: "evals" as const, label: "Evals", count: `${benches.filter(isReproducible).length}/${benches.length} ✓` }] : []),
+    ...(benches.length ? [{ id: "evals" as const, label: "Evals", count: isPreview(model) ? undefined : `${benches.filter(isReproducible).length}/${benches.length} ✓` }] : []),
     ...(parseParams(model.params) ? [{ id: "hardware" as const, label: "Hardware" }] : []),
   ];
   const hash = useHash();
@@ -47,9 +56,18 @@ export default function ModelTabs({
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   }, []);
 
+  const engine = browserEngine(model);
+  const local = engine && (
+    <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-fg">Run it in your browser</h2>
+      <p className="mb-4 mt-1 text-sm text-muted">It runs on your device. Nothing you enter is uploaded.</p>
+      {engine === "placenames" ? <PlaceNamesDemo ids={[model.id]} /> : <OnnxDemo model={model.id} task={model.task as BrowserTask} />}
+    </section>
+  );
+
   let panel: ReactNode;
-  if (tab === "training" && model.training) panel = <TrainingPanel report={model.training} />;
-  else if (tab === "evals") panel = <EvalsPanel model={model} hub={hub} />;
+  if (tab === "training" && model.training) panel = <TrainingPanel report={model.training} sample={isPreview(model)} />;
+  else if (tab === "evals") panel = <EvalsPanel model={model} hub={hub} lab={lab} />;
   else if (tab === "hardware") panel = <HardwarePanel model={model} />;
   else
     panel = (
@@ -59,7 +77,10 @@ export default function ModelTabs({
         onSelect={onSelect}
         variant="page"
         onShowTab={show}
-        tryIt={tryIt !== "off" && canTry(model.task) ? <TryIt model={model} enabled={tryIt === "on"} /> : undefined}
+        tryIt={
+          // Models that only live here have nothing on Hugging Face's servers to call
+          local || (tryIt !== "off" && canTry(model.task) && (model.links.huggingface || isPreview(model)) ? <TryIt model={model} enabled={tryIt === "on"} /> : undefined)
+        }
       />
     );
 

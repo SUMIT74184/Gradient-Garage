@@ -19,8 +19,8 @@ def test_seed_matches_static_data(client, monkeypatch):
         assert got.keys() == expected.keys(), key
         for item_id, want in expected.items():
             have = dict(got[item_id])
-            assert have.pop("badges") == [] and have.pop("featured") is False and "sortOrder" not in have
-            want = {k: v for k, v in want.items() if v not in ("", None)}
+            assert have.pop("badges") == want.get("badges", []) and have.pop("featured") is False and "sortOrder" not in have
+            want = {k: v for k, v in want.items() if v not in ("", None) and k != "badges"}
             assert sorted(have.pop("tags")) == sorted(want.pop("tags")), item_id
             have.pop("tags", None)
             assert have == want, item_id

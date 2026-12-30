@@ -37,6 +37,7 @@ export default function Navbar() {
     { href: `${base}#leaderboard`, label: "Leaderboard", wide: true },
     { href: base + href("dataset"), label: S.dataset.label },
     { href: base + href("library"), label: S.library.label },
+    { href: "/lab", label: "Lab" },
     { href: "/explore", label: "Explore" },
     { href: "/people", label: "People" },
   ];

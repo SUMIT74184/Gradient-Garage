@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import CopyCommand from "@/components/CopyCommand";
-import { CodeBlock } from "@/components/ui";
+import RerunForm from "@/components/model/RerunForm";
+import { CodeBlock, SampleNotice, SampleTag } from "@/components/ui";
 import { formatDate, formatScore } from "@/lib/format";
 import { itemHref } from "@/lib/itemRoutes";
+import { num } from "@/lib/labFormat";
+import type { Reruns } from "@/lib/lab-types";
+import { isPreview } from "@/lib/preview";
 import type { Benchmark, Hub, MLModel } from "@/lib/types";
 
 export const isReproducible = (b: Benchmark) => !!b.command?.trim();
@@ -40,7 +44,9 @@ function Delta({ b, base }: { b: Benchmark; base?: Benchmark }) {
 }
 
 /** Every score with how it was produced, so anyone can re-run it. */
-export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub }) {
+export default function EvalsPanel({ model, hub, lab }: { model: MLModel; hub: Hub; lab?: { reruns: Reruns | null; siteUrl: string } }) {
+  const sample = isPreview(model);
+  const summary = lab?.reruns?.summary[model.id];
   const benches = model.benchmarks ?? [];
   const [open, setOpen] = useState<string | null>(benches.find(isReproducible)?.name ?? null);
   const base = model.baseModel ? hub.models.find((m) => m.id.toLowerCase() === model.baseModel!.toLowerCase()) : undefined;
@@ -51,7 +57,8 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface p-4">
+      {sample && <SampleNotice what="every score" />}
+      {!sample && <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface p-4">
         <div>
           <div className="text-2xl font-semibold tabular-nums text-fg">
             {reproducible} <span className="text-base font-normal text-muted">of {benches.length}</span>
@@ -72,7 +79,7 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
             <CopyCommand command={harness.install} />
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[640px] text-sm">
@@ -102,9 +109,11 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
                         <Delta b={b} base={baseScore(b.name)} />
                       </td>
                     )}
-                    <td className="px-4 py-2.5 text-xs text-muted">{b.evaluatedAt ? formatDate(b.evaluatedAt) : "—"}</td>
+                    <td className="px-4 py-2.5 text-xs text-muted">{b.evaluatedAt && !sample ? formatDate(b.evaluatedAt) : "—"}</td>
                     <td className="px-4 py-2.5">
-                      {repro ? (
+                      {sample ? (
+                        <SampleTag />
+                      ) : repro ? (
                         <button
                           type="button"
                           onClick={() => setOpen(isOpen ? null : b.name)}
@@ -112,6 +121,12 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
                           className="inline-flex items-center gap-2 text-xs text-soft hover:text-fg"
                         >
                           <ReproducibleBadge />
+                          {summary?.[b.name] && (
+                            <span className="text-emerald-300">
+                              Re-run by {summary[b.name].reruns}, {summary[b.name].matching} matched
+                              {summary[b.name].matching > 0 && `, ±${num(summary[b.name].maxDifference)}`}
+                            </span>
+                          )}
                           <span>{isOpen ? "Hide" : "How to reproduce"}</span>
                         </button>
                       ) : (
@@ -119,7 +134,7 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
                       )}
                     </td>
                   </tr>
-                  {isOpen && repro && (
+                  {isOpen && repro && !sample && (
                     <tr className="bg-surface">
                       <td colSpan={base ? 5 : 4} className="space-y-3 px-4 pb-4 pt-1">
                         <CodeBlock code={b.command!} />
@@ -136,6 +151,7 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
                             </a>
                           )}
                         </div>
+                        {lab && <RerunForm model={model.id} benchmark={b} />}
                       </td>
                     </tr>
                   )}
@@ -145,10 +161,43 @@ export default function EvalsPanel({ model, hub }: { model: MLModel; hub: Hub })
           </tbody>
         </table>
       </div>
-      {reproducible < benches.length && (
+      {!sample && reproducible < benches.length && (
         <p className="text-xs text-muted">
           Scores marked “Not published” come from the model card without a runnable command, so treat them as unverified.
         </p>
+      )}
+      {!!lab?.reruns?.items.length && (
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-fg">Re-runs</h3>
+          <ul className="divide-y divide-line border-y border-line text-sm">
+            {lab.reruns.items.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 text-soft">
+                <span className="min-w-0 wrap-anywhere">
+                  {r.by ?? "A member"}
+                  {r.byTeam && " (our team)"}: {r.benchmark} <span className="font-semibold tabular-nums text-fg">{num(r.score)}</span>{" "}
+                  <span className="text-muted">
+                    {r.matches ? "matches" : "doesn't match"} {num(r.publishedScore)}
+                    {r.hardware && `, on ${r.hardware}`}
+                  </span>
+                </span>
+                {r.outputsUrl && (
+                  <a href={r.outputsUrl} target="_blank" rel="noreferrer nofollow ugc" className="text-xs text-brand-hover hover:underline">
+                    Outputs ↗
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {lab && benches.length > 0 && (
+        <section>
+          <h3 className="text-sm font-semibold text-fg">Badge for your README</h3>
+          <p className="mb-3 mt-1 text-sm text-muted">Shows the score and how many people outside our team reproduced it, and links here.</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- an SVG badge at its natural size */}
+          <img src={`/badge/${model.id}`} alt={`${model.name} on Gradient Garage`} height={20} className="mb-3 h-5" />
+          <CodeBlock code={`[![${model.name} on Gradient Garage](${lab.siteUrl}/badge/${model.id})](${lab.siteUrl}${itemHref("model", model.id)}#evals)`} />
+        </section>
       )}
     </div>
   );

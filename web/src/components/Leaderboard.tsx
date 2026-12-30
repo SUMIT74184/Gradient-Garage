@@ -8,15 +8,23 @@ import { formatScore } from "@/lib/format";
 import { ReproducibleBadge, isReproducible } from "@/components/model/EvalsPanel";
 import { compareHref } from "@/lib/compare";
 import { itemHref, openInPlace } from "@/lib/itemRoutes";
+import type { RerunSummary } from "@/lib/lab-types";
+import { measuredOnly } from "@/lib/preview";
 import type { MLModel } from "@/lib/types";
 
 export default function Leaderboard({
-  models,
+  models: all,
+  reruns = {},
   onSelect,
 }: {
   models: MLModel[];
+  /** Independent re-runs per model and benchmark */
+  reruns?: RerunSummary;
   onSelect: (m: MLModel) => void;
 }) {
+  // Models still in training carry sample scores, so they only join once they're measured
+  const models = useMemo(() => measuredOnly(all), [all]);
+  const waiting = all.filter((m) => m.benchmarks?.length).length - models.filter((m) => m.benchmarks?.length).length;
   // Benchmarks ordered by how many models report them
   const benchmarks = useMemo(() => {
     const counts = new Map<string, number>();
@@ -52,8 +60,7 @@ export default function Leaderboard({
 
       {benchmarks.length === 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          Add <code className="font-mono text-soft">benchmarks</code> to your models to see a
-          leaderboard.
+          No measured scores yet.
         </div>
       ) : (
         <>
@@ -76,7 +83,7 @@ export default function Leaderboard({
             ))}
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
+          <div className="relative mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
@@ -133,6 +140,11 @@ export default function Leaderboard({
                             {formatScore(bench.score, bench.unit)}
                           </span>
                           <span className="w-5">{isReproducible(bench) && <ReproducibleBadge compact />}</span>
+                          {!!reruns[model.id]?.[bench.name]?.matching && (
+                            <span className="text-xs text-emerald-300" title="Independent re-runs within 2% of this score">
+                              ×{reruns[model.id][bench.name].matching}
+                            </span>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -149,6 +161,11 @@ export default function Leaderboard({
             </div>
           )}
         </>
+      )}
+      {waiting > 0 && (
+        <p className="mt-3 text-center text-xs text-muted">
+          {waiting} more {waiting === 1 ? "checkpoint is" : "checkpoints are"} still in training and will join when {waiting === 1 ? "it has" : "they have"} measured scores.
+        </p>
       )}
     </section>
   );
